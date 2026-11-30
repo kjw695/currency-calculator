@@ -249,10 +249,75 @@
         .quick-chip.edit-chip { border-color: var(--primary-color); color: var(--primary-color); }
         .quick-chip:active { background-color: var(--primary-light); color: var(--primary-color); transform: scale(0.96); }
 
+        /* 팁·세금·카드수수료(%) 빠른 버튼 바 */
+        .percent-btn-scroll {
+            background-color: var(--background-color); padding: 6px 0 2px; overflow-x: auto;
+            border-top: 1px solid var(--divider); flex-shrink: 0; overscroll-behavior-x: none;
+            scrollbar-width: none;
+        }
+        .percent-btn-scroll::-webkit-scrollbar { display: none; }
+        .percent-btn-container { display: flex; padding: 0 16px; gap: 6px; padding-right: 20px; }
+        .percent-chip {
+            background-color: var(--primary-light); border: 1px solid transparent; border-radius: 14px;
+            padding: 5px 11px; font-size: 12px; font-weight: 700; color: var(--primary-color);
+            cursor: pointer; flex-shrink: 0; white-space: nowrap;
+        }
+        .percent-chip.is-discount {
+            background-color: rgba(76, 175, 80, 0.12); color: var(--share-color);
+        }
+        .percent-chip.edit-chip {
+            background-color: var(--chip-bg); border: 1px solid var(--primary-color); color: var(--primary-color);
+        }
+        .percent-chip:active { transform: scale(0.96); opacity: 0.85; }
+
+        /* 퍼센트 버튼 편집 모달 스타일 */
+        .percent-edit-item {
+            padding: 10px 16px; border-bottom: 1px solid var(--divider);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .percent-label-input {
+            flex: 1; min-width: 0; padding: 8px 10px;
+            border: 1px solid var(--chip-border); border-radius: 6px;
+            background: var(--background-color); color: var(--text-primary); font-size: 14px;
+        }
+        .percent-op-btn {
+            width: 36px; height: 36px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
+            border: 1px solid var(--primary-color); background: var(--primary-light); color: var(--primary-color);
+            font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+        }
+        .percent-op-btn.is-discount {
+            border-color: var(--share-color); background: rgba(76, 175, 80, 0.14); color: var(--share-color);
+        }
+        .percent-val-wrap {
+            display: flex; align-items: center; gap: 4px; flex-shrink: 0;
+        }
+        .percent-val-input {
+            width: 64px; padding: 8px 6px; border: 1px solid var(--chip-border); border-radius: 6px;
+            background: var(--background-color); color: var(--text-primary);
+            font-size: 15px; text-align: right; font-weight: 700;
+        }
+
+        /* 내 환율(커스텀 환율) 배지 및 클릭 영역 */
+        .rate-text-clickable { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+        .custom-rate-badge {
+            font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+            background-color: var(--primary-light); color: var(--primary-color);
+            cursor: pointer; white-space: nowrap;
+        }
+        .custom-rate-sub {
+            font-size: 12px; color: var(--text-secondary); text-align: center; margin-bottom: 12px;
+        }
+        .btn-reset-rate {
+            width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(--divider);
+            border-radius: 10px; background: transparent; color: var(--delete-color);
+            font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+        .btn-reset-rate:active { background-color: rgba(229, 57, 53, 0.08); }
+
         /* 키패드 */
         .keypad-layout {
             background-color: var(--keypad-bg); 
-            padding: 8px 8px calc(90px + env(safe-area-inset-bottom)) 8px;
+            padding: 8px 8px calc(12px + env(safe-area-inset-bottom)) 8px;
             box-shadow: 0 -4px 15px rgba(0,0,0,0.05); 
             z-index: 20; flex-shrink: 0;
             transition: background-color 0.3s;
@@ -274,17 +339,16 @@
         .btn-equal { background-color: var(--primary-color); color: #ffffff; font-weight: bold; }
         [data-theme="dark"] .btn-equal { color: #ffffff; }
 
-        /* 하단 배너 광고 영역 */
+        /* 상단(액션바 아래) 배너 광고 영역 */
         .ad-container {
             display: flex; 
             height: 50px; width: 100%;
-            background-color: transparent; 
-            position: fixed; bottom: 0; left: 0;
-            z-index: 100; 
+            background-color: var(--background-color); 
+            flex-shrink: 0;
+            z-index: 9; 
             align-items: center; justify-content: center;
-            color: #999; font-size: 12px;
-            border-top: 1px solid var(--divider);
-            padding-bottom: env(safe-area-inset-bottom);
+            color: var(--text-secondary); font-size: 12px;
+            border-bottom: 1px solid var(--divider);
         }
 
         /* 모달 공통 */
@@ -301,7 +365,7 @@
             border-top-left-radius: 20px; border-top-right-radius: 20px;
             display: flex; flex-direction: column; transform: translateY(100%);
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s;
-            padding-bottom: calc(60px + env(safe-area-inset-bottom));
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
             color: var(--text-primary);
         }
         .modal-overlay.active .modal-content { transform: translateY(0); }
@@ -579,8 +643,14 @@
         </div>
     </div>
 
+    <div class="ad-container" id="adBanner"></div>
+
     <div class="recycler-view" id="currencyListContainer">
         <div id="refreshIndicator"><i class="fas fa-spinner fa-spin" style="margin-right:5px;"></i> <span id="txtUpdating">업데이트 중...</span></div>
+    </div>
+
+    <div class="percent-btn-scroll">
+        <div class="percent-btn-container" id="percentButtons"></div>
     </div>
 
     <div class="quick-btn-scroll">
@@ -615,9 +685,19 @@
         <button class="keypad-btn btn-equal" data-value="=">=</button>
     </div>
 
-    <div class="ad-container" id="adBanner"></div>
-
     <!-- 모달 (설정, 편집 등) 코드는 기존 구조 유지 -->
+    <div id="customRatePopup" class="edit-popup-overlay">
+        <div class="edit-popup-box">
+            <div class="edit-popup-title" id="txtCustomRateTitle">내 환율 설정</div>
+            <div class="custom-rate-sub" id="customRatePairDesc">--</div>
+            <input type="text" id="customRateInput" class="edit-popup-input" inputmode="decimal" placeholder="환율 입력">
+            <div class="edit-popup-btns">
+                <button id="btnCancelCustomRate" class="edit-popup-btn btn-cancel-edit">취소</button>
+                <button id="btnSaveCustomRate" class="edit-popup-btn btn-save-edit">적용</button>
+            </div>
+            <button id="btnResetCustomRate" class="btn-reset-rate" style="display:none;">기본 환율로 복원</button>
+        </div>
+    </div>
     <div id="customEditPopup" class="edit-popup-overlay">
         <div class="edit-popup-box">
             <div class="edit-popup-title" id="txtEditAmountTitle">금액 수정</div>
@@ -689,6 +769,13 @@
                     </div>
                     <i class="fas fa-chevron-right" style="font-size:12px; color:var(--text-secondary);"></i>
                 </div>
+                <div class="settings-item" onclick="openPercentEditModal()">
+                    <div style="display:flex; align-items:center;">
+                        <i class="fas fa-percent" style="margin-right:10px; color:var(--text-secondary);"></i>
+                        <span id="txtEditPercent">팁·세금·수수료 편집</span>
+                    </div>
+                    <i class="fas fa-chevron-right" style="font-size:12px; color:var(--text-secondary);"></i>
+                </div>
                 <div class="settings-item" onclick="sendEmail()">
                     <div style="display:flex; align-items:center;">
                         <i class="fas fa-envelope" style="margin-right:10px; color:var(--text-secondary);"></i>
@@ -742,6 +829,22 @@
             <div class="modal-list" id="quickEditList"></div>
             <div style="padding:16px;">
                 <button id="btnAddQuickPreset" onclick="addQuickPreset()" style="width:100%; padding:12px; background:var(--primary-color); color:#fff; border:none; border-radius:8px; font-weight:bold;">+ 추가</button>
+            </div>
+            <div class="modal-spacer"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="percentEditModal" onclick="closeWithBack('percentEditModal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title" id="txtPercentEditTitle">퍼센트 버튼 설정</span>
+                <button id="btnDonePercentEdit" style="border:none; background:none; font-size:16px; color:var(--primary-color);" onclick="closeWithBack('percentEditModal')">완료</button>
+            </div>
+            <div style="padding:14px 16px; font-size:13px; color:var(--text-secondary); border-bottom:1px solid var(--divider);" id="txtPercentDesc">자주 쓰는 팁, 세금, 카드 수수료(%) 버튼을 자유롭게 편집합니다.</div>
+            <div class="modal-list" id="percentEditList"></div>
+            <div style="padding:14px 16px; display:flex; flex-direction:column; gap:8px;">
+                <button id="btnAddPercentPreset" onclick="addPercentPreset()" style="width:100%; padding:12px; background:var(--primary-color); color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">+ 추가</button>
+                <button id="btnResetPercentPresets" onclick="resetPercentPresets()" style="width:100%; padding:10px; background:transparent; color:var(--delete-color); border:1px solid var(--divider); border-radius:8px; font-weight:bold; cursor:pointer;">기본값 복원</button>
             </div>
             <div class="modal-spacer"></div>
         </div>
@@ -847,6 +950,18 @@
                 trendHigh: '최고', trendLow: '최저', trendAvg: '평균', trendPointsUnit: '일치',
                 trendFromDate: '부터 데이터 제공', trendNoData: '추세 데이터가 없습니다.', trendLoading: '추세 데이터를 불러오는 중...',
                 trendHoverHint: '차트를 터치하거나 마우스를 올려 날짜별 환율을 확인하세요',
+                customRateTitle: '내 환율 설정', customRatePlaceholder: '환율 입력',
+                customRateBadge: '내 환율', customRateApply: '적용', customRateReset: '기본 환율로 복원',
+                customRateApiRef: '기본 환율', customRateSaved: '내 환율이 적용되었습니다.',
+                customRateResetDone: '기본 환율로 복원되었습니다.', customRateInvalid: '0보다 큰 유효한 환율을 입력해주세요.',
+                percentCardFee: '카드 +1.5%', percentTax10: '세금 +10%', percentTip15: '팁 +15%',
+                percentTip20: '팁 +20%', percentTaxFree: '면세 -10%',
+                editPercent: '팁·세금·수수료 편집', percentEditTitle: '퍼센트 버튼 설정',
+                percentDesc: '자주 쓰는 팁, 세금, 카드 수수료(%) 버튼을 자유롭게 편집합니다.',
+                percentLabelPlaceholder: '이름 (예: 팁)', percentResetBtn: '기본값 복원',
+                percentResetDone: '기본 퍼센트 버튼으로 복원되었습니다.',
+                percentInvalidVal: '0보다 큰 퍼센트 숫자를 입력해주세요.', percentNewLabel: '항목',
+                percentLabelCard: '카드', percentLabelTax: '세금', percentLabelTip: '팁', percentLabelTaxFree: '면세',
                 removeAds: '광고 제거', removeAdsSoon: '광고 제거 기능을 준비 중입니다.',
                 appVersion: '앱 버전', contact: '문의하기', contactSubject: '워니계산기 문의', privacy: '개인정보 처리방침',
                 offlineMode: '오프라인 모드', copied: '복사됨', copyFailed: '복사 실패 (권한 확인)',
@@ -873,6 +988,18 @@
                 trendHigh: 'High', trendLow: 'Low', trendAvg: 'Average', trendPointsUnit: 'pts',
                 trendFromDate: 'Data available from ', trendNoData: 'No trend data available.', trendLoading: 'Loading trend data...',
                 trendHoverHint: 'Touch or hover on the chart to inspect rates by date',
+                customRateTitle: 'Custom Exchange Rate', customRatePlaceholder: 'Enter rate',
+                customRateBadge: 'Custom', customRateApply: 'Apply', customRateReset: 'Reset to Default Rate',
+                customRateApiRef: 'Default', customRateSaved: 'Custom rate applied.',
+                customRateResetDone: 'Restored default rate.', customRateInvalid: 'Please enter a valid rate greater than 0.',
+                percentCardFee: 'Fee +1.5%', percentTax10: 'Tax +10%', percentTip15: 'Tip +15%',
+                percentTip20: 'Tip +20%', percentTaxFree: 'TaxFree -10%',
+                editPercent: 'Edit Tip & Fee Buttons', percentEditTitle: 'Tip & Fee Buttons',
+                percentDesc: 'Customize tip, tax, or card fee (%) buttons for your needs.',
+                percentLabelPlaceholder: 'Label (e.g. Tip)', percentResetBtn: 'Reset Defaults',
+                percentResetDone: 'Restored default percent buttons.',
+                percentInvalidVal: 'Enter a valid percentage greater than 0.', percentNewLabel: 'Item',
+                percentLabelCard: 'Fee', percentLabelTax: 'Tax', percentLabelTip: 'Tip', percentLabelTaxFree: 'TaxFree',
                 removeAds: 'Remove Ads', removeAdsSoon: 'Ad removal is coming soon.',
                 appVersion: 'App Version', contact: 'Contact Us', contactSubject: 'Woney Calculator Inquiry', privacy: 'Privacy Policy',
                 offlineMode: 'Offline Mode', copied: 'Copied', copyFailed: 'Copy failed (check permissions)',
@@ -964,6 +1091,8 @@
             activeCode: 'KRW',
             amounts: {},
             rates: {},
+            customRates: {},
+            percentPresets: null,
             history: [],
             customPresets: {},
             historyDays: null,
@@ -986,6 +1115,8 @@
             if(localStorage.getItem('calc_favs')) state.favorites = JSON.parse(localStorage.getItem('calc_favs'));
             if(localStorage.getItem('calc_history')) state.history = JSON.parse(localStorage.getItem('calc_history'));
             if(localStorage.getItem('calc_presets')) state.customPresets = JSON.parse(localStorage.getItem('calc_presets'));
+            if(localStorage.getItem('calc_custom_rates')) state.customRates = JSON.parse(localStorage.getItem('calc_custom_rates'));
+            if(localStorage.getItem('calc_percent_presets')) state.percentPresets = JSON.parse(localStorage.getItem('calc_percent_presets'));
             if(localStorage.getItem('calc_active')) state.activeCode = localStorage.getItem('calc_active');
             
             setTheme(state.theme);
@@ -1009,6 +1140,12 @@
             localStorage.setItem('calc_favs', JSON.stringify(state.favorites));
             localStorage.setItem('calc_history', JSON.stringify(state.history));
             localStorage.setItem('calc_presets', JSON.stringify(state.customPresets));
+            localStorage.setItem('calc_custom_rates', JSON.stringify(state.customRates));
+            if (Array.isArray(state.percentPresets)) {
+                localStorage.setItem('calc_percent_presets', JSON.stringify(state.percentPresets));
+            } else {
+                localStorage.removeItem('calc_percent_presets');
+            }
             localStorage.setItem('calc_active', state.activeCode);
             localStorage.setItem('calc_amount', state.amounts[state.activeCode]);
         }
@@ -1157,6 +1294,18 @@
             document.getElementById('lastUpdatedText').innerText = `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${d.getMinutes().toString().padStart(2,'0')} ${t.standard}`;
         }
 
+        /**
+         * 사용자 지정(내 환율)이 설정되어 있으면 우선 반환하고, 없으면 기본 API 환율을 반환한다.
+         * @param {string} code 통화 코드
+         * @returns {number | undefined}
+         */
+        function getEffectiveRate(code) {
+            if (state.customRates && typeof state.customRates[code] === 'number' && state.customRates[code] > 0) {
+                return state.customRates[code];
+            }
+            return state.rates[code];
+        }
+
         function calculateWithExpression() {
             const active = state.activeCode;
             const expression = state.amounts[active] || '0';
@@ -1164,7 +1313,7 @@
             let baseAmount = safeEvaluate(expression);
             if(isNaN(baseAmount) || !isFinite(baseAmount)) baseAmount = 0;
 
-            const activeRate = state.rates[active];
+            const activeRate = getEffectiveRate(active);
             if (!activeRate) return;
 
             const baseKRW = baseAmount / activeRate;
@@ -1178,7 +1327,7 @@
             state.codes.forEach(code => {
                 if (code === active) return; 
                 
-                const rate = state.rates[code];
+                const rate = getEffectiveRate(code);
                 let val = baseKRW * rate;
                 let str;
 
@@ -1262,9 +1411,11 @@
         function resolveExchangePair(code) {
             const info = allCurrencies[code];
             const activeInfo = allCurrencies[state.activeCode];
-            if (!info || !activeInfo || !state.rates[state.activeCode] || !state.rates[code]) return null;
+            const activeRate = getEffectiveRate(state.activeCode);
+            const targetRate = getEffectiveRate(code);
+            if (!info || !activeInfo || !activeRate || !targetRate) return null;
 
-            const rateActiveToTarget = state.rates[code] / state.rates[state.activeCode];
+            const rateActiveToTarget = targetRate / activeRate;
             if (state.activeCode === 'KRW') {
                 return { base: code, quote: 'KRW', unit: info.displayUnit || 1 };
             }
@@ -1351,8 +1502,19 @@
             const quoteInfo = allCurrencies[pair.quote];
             const unitNameBase = state.lang === 'ko' ? baseInfo.unitKo : baseInfo.unitEn;
             const unitNameQuote = state.lang === 'ko' ? quoteInfo.unitKo : quoteInfo.unitEn;
-            const val = pair.unit * (state.rates[pair.quote] / state.rates[pair.base]);
+            const val = pair.unit * (getEffectiveRate(pair.quote) / getEffectiveRate(pair.base));
             return `${pair.unit.toLocaleString()} ${unitNameBase} = ${formatRateValue(val.toString(), pair.quote)} ${unitNameQuote}`;
+        }
+
+        /**
+         * 해당 통화 쌍에 사용자 지정(내 환율)이 적용되어 있는지 확인한다.
+         * @param {string} code 대상 통화 코드
+         * @returns {boolean}
+         */
+        function hasCustomRateForRow(code) {
+            const pair = resolveExchangePair(code);
+            if (!pair) return false;
+            return Boolean(state.customRates[pair.base] || state.customRates[pair.quote]);
         }
 
         /**
@@ -1423,7 +1585,7 @@
                     </div>
                     <div class="item-right" onclick="setActive('${code}')">
                         <span class="amount-text">${formatMoney(amountStr, code)}</span>
-                        <div class="rate-info-text">${isSelected ? formatExpressionPreview(amountStr) : `<div class="rate-info-row"><span>${formatExchangeRate(code)}</span>${getDayChangeBadgeHtml(code)}</div>`}</div>
+                        <div class="rate-info-text">${isSelected ? formatExpressionPreview(amountStr) : `<div class="rate-info-row"><span class="rate-text-clickable" onclick="openCustomRatePopup('${code}'); event.stopPropagation();">${formatExchangeRate(code)}</span>${hasCustomRateForRow(code) ? `<span class="custom-rate-badge" onclick="openCustomRatePopup('${code}'); event.stopPropagation();">${i18n[state.lang].customRateBadge}</span>` : ''}${getDayChangeBadgeHtml(code)}</div>`}</div>
                     </div>
                 `;
                 
@@ -1481,6 +1643,111 @@
             editBtn.innerHTML = '<i class="fas fa-pen"></i>';
             editBtn.onclick = openQuickEditModal;
             quickBox.appendChild(editBtn);
+
+            renderPercentButtons();
+        }
+
+        // 기본 팁·세금·카드수수료(%) 프리셋 정의
+        const DEFAULT_PERCENT_PRESETS = [
+            { labelKey: 'percentLabelCard', op: '+', pct: 1.5 },
+            { labelKey: 'percentLabelTax', op: '+', pct: 10 },
+            { labelKey: 'percentLabelTip', op: '+', pct: 15 },
+            { labelKey: 'percentLabelTip', op: '+', pct: 20 },
+            { labelKey: 'percentLabelTaxFree', op: '-', pct: 10 }
+        ];
+
+        /**
+         * 현재 적용 중인 퍼센트 버튼 목록을 반환한다. (미편집 시 언어별 기본값 사용)
+         * @returns {Array<{label: string, op: string, pct: number}>}
+         */
+        function getEffectivePercentPresets() {
+            if (Array.isArray(state.percentPresets)) {
+                return state.percentPresets;
+            }
+            const t = i18n[state.lang];
+            return DEFAULT_PERCENT_PRESETS.map(item => ({
+                label: t[item.labelKey],
+                op: item.op,
+                pct: item.pct
+            }));
+        }
+
+        /**
+         * 팁·세금·카드수수료(%) 빠른 버튼 바 및 편집 아이콘을 렌더링한다.
+         */
+        function renderPercentButtons() {
+            const box = document.getElementById('percentButtons');
+            if (!box) return;
+            const t = i18n[state.lang];
+            const presets = getEffectivePercentPresets();
+            box.innerHTML = '';
+
+            presets.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `percent-chip ${item.op === '-' ? 'is-discount' : ''}`;
+                const signPct = `${item.op}${item.pct}%`;
+                btn.innerText = item.label ? `${item.label} ${signPct}` : signPct;
+                btn.onclick = () => {
+                    btn.blur();
+                    applyPercentPreset(item.op, item.pct);
+                };
+                box.appendChild(btn);
+            });
+
+            // 맨 오른쪽에 편집(연필) 버튼 추가
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'percent-chip edit-chip';
+            editBtn.title = t.editPercent;
+            editBtn.innerHTML = '<i class="fas fa-pen"></i>';
+            editBtn.onclick = () => {
+                editBtn.blur();
+                openPercentEditModal();
+            };
+            box.appendChild(editBtn);
+        }
+
+        /**
+         * 현재 입력된 금액에 수수료·팁·면세 퍼센트 수식을 적용한다.
+         * 이미 퍼센트 수식으로 끝나 있으면 새 퍼센트로 교체해 손쉽게 비교할 수 있게 한다.
+         * @param {string} op '+' | '-'
+         * @param {number} pct 퍼센트 수치
+         */
+        /**
+         * 브라우저 사용자 활성화(userActivation) 이후에만 안전하게 햅틱 진동을 실행한다.
+         * @param {number} ms 진동 시간(ms)
+         */
+        function safeVibrate(ms) {
+            if (!navigator.vibrate) return;
+            if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+            try { navigator.vibrate(ms); } catch (e) {}
+        }
+
+        function applyPercentPreset(op, pct) {
+            const active = state.activeCode;
+            const raw = (state.amounts[active] || '0').toString();
+            if (raw === '0' || raw === '') {
+                showToast(i18n[state.lang].enterAmount);
+                return;
+            }
+
+            let nextExpr;
+            if (/[\+\-][0-9\.]+%$/.test(raw)) {
+                nextExpr = raw.replace(/[\+\-][0-9\.]+%$/, `${op}${pct}%`);
+            } else {
+                const baseVal = /[\+\-\*\/\%]/.test(raw) ? safeEvaluate(raw) : parseFloat(raw);
+                if (isNaN(baseVal) || !isFinite(baseVal) || baseVal <= 0) {
+                    showToast(i18n[state.lang].enterAmount);
+                    return;
+                }
+                const cleanBase = formatEvaluatedAmount(baseVal, active);
+                nextExpr = `${cleanBase}${op}${pct}%`;
+            }
+
+            state.amounts[active] = nextExpr;
+            calculateWithExpression();
+            safeVibrate(10);
         }
 
         /**
@@ -1601,7 +1868,7 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             if (activeItem) activeItem.innerText = formatMoney(cur, active);
 
             calculateWithExpression();
-            if (navigator.vibrate) navigator.vibrate(10);
+            safeVibrate(10);
         }
 
         /**
@@ -1649,6 +1916,18 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 return;
             }
 
+            const customRatePopup = document.getElementById('customRatePopup');
+            if (customRatePopup && customRatePopup.classList.contains('active')) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveCustomRate();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeWithBack('customRatePopup');
+                }
+                return;
+            }
+
             const memoPopup = document.getElementById('memoEditPopup');
             if (memoPopup && memoPopup.classList.contains('active')) {
                 // 입력창 외부 포커스 상태에서도 ESC 닫기 보장
@@ -1678,6 +1957,9 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             if (!mappedVal) return;
 
             e.preventDefault();
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
             handleKeypadInput(mappedVal);
             flashKeypadButton(mappedVal);
         });
@@ -1753,7 +2035,7 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
         }
         window.onpopstate = function(event) {
             // 팝업이 열려 있으면 최우선으로 닫기
-            const popupIds = ['customEditPopup', 'memoEditPopup'];
+            const popupIds = ['customEditPopup', 'memoEditPopup', 'customRatePopup'];
             for (const id of popupIds) {
                 const popup = document.getElementById(id);
                 if (popup && popup.classList.contains('active')) {
@@ -1953,6 +2235,176 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             renderList();
         }
 
+        // =======================
+        // 퍼센트 버튼 편집 로직
+        // =======================
+
+        /**
+         * 사용자 편집용 퍼센트 배열이 아직 없으면 기본값을 복사해 초기화한다.
+         */
+        function ensureEditablePercentPresets() {
+            if (!Array.isArray(state.percentPresets)) {
+                state.percentPresets = getEffectivePercentPresets().map(p => ({ ...p }));
+            }
+        }
+
+        /**
+         * 퍼센트 버튼 편집 모달을 연다.
+         */
+        function openPercentEditModal() {
+            document.getElementById('settingsModal').classList.remove('active');
+            renderPercentEditList();
+            openModal('percentEditModal');
+        }
+
+        /**
+         * 퍼센트 버튼 편집 모달 내부 항목 목록을 렌더링한다.
+         */
+        function renderPercentEditList() {
+            const list = document.getElementById('percentEditList');
+            if (!list) return;
+            const t = i18n[state.lang];
+            const presets = getEffectivePercentPresets();
+            list.innerHTML = '';
+
+            presets.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'percent-edit-item';
+
+                const labelInput = document.createElement('input');
+                labelInput.type = 'text';
+                labelInput.className = 'percent-label-input';
+                labelInput.placeholder = t.percentLabelPlaceholder;
+                labelInput.maxLength = 14;
+                labelInput.value = item.label || '';
+                labelInput.oninput = () => updatePercentLabel(index, labelInput.value);
+
+                const opBtn = document.createElement('button');
+                opBtn.type = 'button';
+                opBtn.className = `percent-op-btn ${item.op === '-' ? 'is-discount' : ''}`;
+                opBtn.innerText = item.op;
+                opBtn.onclick = () => togglePercentOp(index);
+
+                const valWrap = document.createElement('div');
+                valWrap.className = 'percent-val-wrap';
+
+                const valInput = document.createElement('input');
+                valInput.type = 'text';
+                valInput.inputMode = 'decimal';
+                valInput.className = 'percent-val-input';
+                valInput.value = item.pct.toString();
+                valInput.onchange = () => updatePercentValue(index, valInput.value, valInput);
+
+                const pctSign = document.createElement('span');
+                pctSign.style.fontWeight = '700';
+                pctSign.style.color = 'var(--text-secondary)';
+                pctSign.innerText = '%';
+
+                valWrap.appendChild(valInput);
+                valWrap.appendChild(pctSign);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'icon-btn btn-trash-transparent';
+                delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                delBtn.onclick = () => removePercentPreset(index);
+
+                row.appendChild(labelInput);
+                row.appendChild(opBtn);
+                row.appendChild(valWrap);
+                row.appendChild(delBtn);
+                list.appendChild(row);
+            });
+        }
+
+        /**
+         * 특정 퍼센트 버튼의 부호(+ 할증 ↔ - 할인)를 전환한다.
+         * @param {number} index 항목 인덱스
+         */
+        function togglePercentOp(index) {
+            ensureEditablePercentPresets();
+            const item = state.percentPresets[index];
+            if (!item) return;
+            item.op = item.op === '+' ? '-' : '+';
+            saveState();
+            renderPercentEditList();
+            renderPercentButtons();
+        }
+
+        /**
+         * 특정 퍼센트 버튼의 이름(라벨)을 수정한다.
+         * @param {number} index 항목 인덱스
+         * @param {string} label 새 이름
+         */
+        function updatePercentLabel(index, label) {
+            ensureEditablePercentPresets();
+            const item = state.percentPresets[index];
+            if (!item) return;
+            item.label = label.trim();
+            saveState();
+            renderPercentButtons();
+        }
+
+        /**
+         * 특정 퍼센트 버튼의 숫자(%) 값을 소수점 포함 유효값으로 수정한다.
+         * @param {number} index 항목 인덱스
+         * @param {string} valStr 입력 문자열
+         * @param {HTMLInputElement} inputEl 입력 엘리먼트
+         */
+        function updatePercentValue(index, valStr, inputEl) {
+            ensureEditablePercentPresets();
+            const item = state.percentPresets[index];
+            if (!item) return;
+            const parsed = parseFloat(valStr.replace(/[^0-9.]/g, ''));
+            if (isNaN(parsed) || !Number.isFinite(parsed) || parsed <= 0 || parsed > 1000) {
+                showToast(i18n[state.lang].percentInvalidVal);
+                if (inputEl) inputEl.value = item.pct.toString();
+                return;
+            }
+            item.pct = Number(parsed.toFixed(3));
+            if (inputEl) inputEl.value = item.pct.toString();
+            saveState();
+            renderPercentButtons();
+        }
+
+        /**
+         * 새 퍼센트 버튼을 목록 끝에 추가한다.
+         */
+        function addPercentPreset() {
+            ensureEditablePercentPresets();
+            state.percentPresets.push({
+                label: i18n[state.lang].percentNewLabel,
+                op: '+',
+                pct: 5
+            });
+            saveState();
+            renderPercentEditList();
+            renderPercentButtons();
+        }
+
+        /**
+         * 특정 퍼센트 버튼을 목록에서 삭제한다.
+         * @param {number} index 항목 인덱스
+         */
+        function removePercentPreset(index) {
+            ensureEditablePercentPresets();
+            state.percentPresets.splice(index, 1);
+            saveState();
+            renderPercentEditList();
+            renderPercentButtons();
+        }
+
+        /**
+         * 퍼센트 버튼 목록을 초기 기본값으로 되돌린다.
+         */
+        function resetPercentPresets() {
+            state.percentPresets = null;
+            saveState();
+            renderPercentEditList();
+            renderPercentButtons();
+            showToast(i18n[state.lang].percentResetDone);
+        }
+
         // 3. 언어 변경 시 모든 텍스트, placeholder, title 속성 일괄 업데이트
         function updateLangUI() {
             const t = i18n[state.lang];
@@ -1968,7 +2420,13 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 txtHistoryTitle: t.historyTitle,
                 txtDarkMode: t.darkMode,
                 txtEditQuick: t.editQuick,
+                txtEditPercent: t.editPercent,
                 txtQuickEditTitle: t.editQuick,
+                txtPercentEditTitle: t.percentEditTitle,
+                txtPercentDesc: t.percentDesc,
+                btnDonePercentEdit: t.done,
+                btnAddPercentPreset: t.addPresetBtn,
+                btnResetPercentPresets: t.percentResetBtn,
                 txtHistoryBtn: t.historyBtn,
                 txtSaveBtn: t.saveBtn,
                 txtRemoveAds: t.removeAds,
@@ -1995,7 +2453,11 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 btnSaveMemo: t.saveBtn,
                 btnDoneFullEdit: t.done,
                 btnDoneQuickEdit: t.done,
-                btnAddQuickPreset: t.addPresetBtn
+                btnAddQuickPreset: t.addPresetBtn,
+                txtCustomRateTitle: t.customRateTitle,
+                btnCancelCustomRate: t.cancel,
+                btnSaveCustomRate: t.customRateApply,
+                btnResetCustomRate: t.customRateReset
             };
             Object.entries(textMap).forEach(([id, text]) => {
                 const el = document.getElementById(id);
@@ -2006,7 +2468,8 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             const placeholderMap = {
                 fullEditSearch: t.search,
                 customEditInput: t.editAmountPlaceholder,
-                memoEditInput: t.memoPlaceholder
+                memoEditInput: t.memoPlaceholder,
+                customRateInput: t.customRatePlaceholder
             };
             Object.entries(placeholderMap).forEach(([id, text]) => {
                 const el = document.getElementById(id);
@@ -2152,6 +2615,91 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             }
         }
         
+        // =======================
+        // 내 환율 직접 입력(커스텀 환율) 로직
+        // =======================
+        let currentCustomRatePair = null;
+
+        /**
+         * 선택한 통화 행의 환율을 사용자가 직접 입력·수정하는 팝업을 연다.
+         * @param {string} code 대상 통화 코드
+         */
+        function openCustomRatePopup(code) {
+            const pair = resolveExchangePair(code);
+            if (!pair) return;
+
+            currentCustomRatePair = pair;
+            const t = i18n[state.lang];
+            const baseInfo = allCurrencies[pair.base];
+            const quoteInfo = allCurrencies[pair.quote];
+            const unitNameBase = state.lang === 'ko' ? baseInfo.unitKo : baseInfo.unitEn;
+            const unitNameQuote = state.lang === 'ko' ? quoteInfo.unitKo : quoteInfo.unitEn;
+
+            const currentVal = pair.unit * (getEffectiveRate(pair.quote) / getEffectiveRate(pair.base));
+            const defaultVal = pair.unit * (state.rates[pair.quote] / state.rates[pair.base]);
+
+            document.getElementById('customRatePairDesc').innerText =
+                `${pair.unit.toLocaleString()} ${unitNameBase} → ${unitNameQuote} (${t.customRateApiRef}: ${formatRateValue(defaultVal.toString(), pair.quote)})`;
+
+            const input = document.getElementById('customRateInput');
+            input.value = Number(currentVal.toFixed(4)).toString();
+
+            const hasCustom = Boolean(state.customRates[pair.base] || state.customRates[pair.quote]);
+            document.getElementById('btnResetCustomRate').style.display = hasCustom ? 'block' : 'none';
+
+            document.getElementById('customRatePopup').classList.add('active');
+            history.pushState({ modalId: 'customRatePopup' }, null, '');
+            setTimeout(() => { input.focus(); input.select(); }, 250);
+        }
+
+        /**
+         * 입력된 내 환율을 저장하고 전체 환산 금액을 즉시 갱신한다.
+         */
+        function saveCustomRate() {
+            if (!currentCustomRatePair) return;
+            const raw = document.getElementById('customRateInput').value.replace(/,/g, '').trim();
+            const val = parseFloat(raw);
+            if (isNaN(val) || !Number.isFinite(val) || val <= 0) {
+                showToast(i18n[state.lang].customRateInvalid);
+                return;
+            }
+
+            const { base, quote, unit } = currentCustomRatePair;
+            if (base === 'KRW') {
+                // 1,000 원 = val quote 형태인 경우 quote의 대 원화 환율(val / unit) 저장
+                state.customRates[quote] = val / unit;
+            } else {
+                const quoteRate = getEffectiveRate(quote);
+                state.customRates[base] = (unit * quoteRate) / val;
+            }
+
+            saveState();
+            renderList();
+            calculateWithExpression();
+            closeWithBack('customRatePopup');
+            showToast(i18n[state.lang].customRateSaved);
+        }
+
+        /**
+         * 현재 통화 쌍에 적용된 내 환율을 삭제하고 기본 API 환율로 되돌린다.
+         */
+        function resetCustomRate() {
+            if (!currentCustomRatePair) return;
+            const { base, quote } = currentCustomRatePair;
+            delete state.customRates[base];
+            delete state.customRates[quote];
+
+            saveState();
+            renderList();
+            calculateWithExpression();
+            closeWithBack('customRatePopup');
+            showToast(i18n[state.lang].customRateResetDone);
+        }
+
+        document.getElementById('btnCancelCustomRate').addEventListener('click', () => closeWithBack('customRatePopup'));
+        document.getElementById('btnSaveCustomRate').addEventListener('click', saveCustomRate);
+        document.getElementById('btnResetCustomRate').addEventListener('click', resetCustomRate);
+
         // =======================
         // 메모 편집 관련 로직
         // =======================
@@ -2325,7 +2873,7 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             if (activeItem) activeItem.innerText = formatMoney(cur, state.activeCode);
             calculateWithExpression();
             
-            if (navigator.vibrate) navigator.vibrate(10); // 타격감(짧은 진동)
+            safeVibrate(10); // 타격감(짧은 진동)
         }
 
         function startDelTimer(e) {
@@ -2751,8 +3299,8 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 App.addListener('backButton', ({ canGoBack }) => {
                     const activeModal = document.querySelector('.modal-overlay.active');
                     
-                    // 1. 팝업(금액 수정, 메모 작성)이 열려있으면 팝업 닫기 (최우선)
-                    const popupIds = ['customEditPopup', 'memoEditPopup'];
+                    // 1. 팝업(금액 수정, 메모 작성, 내 환율 설정)이 열려있으면 팝업 닫기 (최우선)
+                    const popupIds = ['customEditPopup', 'memoEditPopup', 'customRatePopup'];
                     for (const popupId of popupIds) {
                         const popupEl = document.getElementById(popupId);
                         if (popupEl && popupEl.classList.contains('active')) {
