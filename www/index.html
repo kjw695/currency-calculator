@@ -138,11 +138,11 @@
         
         .action-btn-group { display: flex; align-items: center; }
         .action-bar-btn {
-            font-size: 14px; color: var(--text-primary);
+            font-size: 13px; color: var(--text-primary);
             background: none; border: none;
-            display: flex; align-items: center; gap: 6px;
-            padding: 4px 8px; border-radius: 8px;
-            cursor: pointer; margin-left: 4px;
+            display: flex; align-items: center; gap: 4px;
+            padding: 4px 6px; border-radius: 8px;
+            cursor: pointer; margin-left: 2px; white-space: nowrap;
         }
         .action-bar-btn:active { background-color: var(--keypad-btn-active); }
         .action-bar-btn i { font-size: 15px; }
@@ -182,7 +182,7 @@
             width: 160px; 
             flex-shrink: 0; pointer-events: none; 
         }
-        .item-left > .pin-btn, .item-left > .flag-wrapper { pointer-events: auto; }
+        .item-left > .pin-btn, .item-left > .flag-wrapper, .item-left > .country-info { pointer-events: auto; }
 
         .pin-btn {
             padding: 10px 6px; color: var(--pin-color); cursor: pointer; font-size: 16px;
@@ -202,7 +202,12 @@
             display: flex; justify-content: center; align-items: center; 
             font-size: 30px; background-color: transparent;
         }
-        .country-info { display: flex; flex-direction: column; justify-content: center; }
+        .country-info {
+            display: flex; flex-direction: column; justify-content: center;
+            cursor: grab; user-select: none; -webkit-user-select: none;
+            padding: 6px 4px; border-radius: 6px;
+        }
+        .country-info:active, .list-item.sortable-chosen .country-info { cursor: grabbing; }
 
         .country-name { 
     font-size: 15px; font-weight: 700; color: var(--text-primary); 
@@ -226,7 +231,7 @@
             text-align: right; white-space: nowrap; margin-bottom: 4px; letter-spacing: -0.5px;
             width: 100%; overflow: hidden; text-overflow: ellipsis; 
         }
-        .rate-info-text { font-size: 13px; color: var(--text-secondary); font-weight: 500; text-align: right; }
+        .rate-info-text { font-size: 13px; color: var(--text-secondary); font-weight: 500; text-align: right; min-height: 18px; }
         .list-item.selected .amount-text { color: var(--selected-text-color); }
         .list-item.selected .rate-info-text { color: var(--selected-text-color); opacity: 0.8; }
 
@@ -262,7 +267,7 @@
             -webkit-tap-highlight-color: transparent; font-family: 'Roboto', sans-serif;
             box-shadow: 0 1px 2px rgba(0,0,0,0.1);
         }
-        .keypad-btn:active { background-color: var(--keypad-btn-active); transform: scale(0.96); }
+        .keypad-btn:active, .keypad-btn.key-active { background-color: var(--keypad-btn-active); transform: scale(0.96); }
 
         .btn-op { color: var(--primary-color); background-color: var(--primary-light); font-weight: bold; font-size: 24px; }
         .btn-func { color: var(--delete-color); background-color: rgba(229, 57, 53, 0.1); font-size: 18px; font-weight: bold; }
@@ -449,6 +454,91 @@
             -webkit-box-orient: vertical; overflow: hidden; 
         }
 
+        /* [추가] 전일 대비 등락 배지 및 환율 추세 모달 스타일 */
+        .rate-info-row {
+            display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+        }
+        .rate-change-badge {
+            font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+            cursor: pointer; white-space: nowrap;
+        }
+        .rate-change-badge.up { color: #E53935; background-color: rgba(229, 57, 53, 0.12); }
+        .rate-change-badge.down { color: #1976D2; background-color: rgba(25, 118, 210, 0.12); }
+        .rate-change-badge.flat { color: var(--text-secondary); background-color: rgba(136, 136, 136, 0.12); }
+        [data-theme="dark"] .rate-change-badge.up { color: #EF5350; }
+        [data-theme="dark"] .rate-change-badge.down { color: #64B5F6; }
+
+        .trend-body { padding: 14px 16px 20px; overflow-y: auto; flex: 1; }
+        .trend-currency-chips {
+            display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px;
+            scrollbar-width: none;
+        }
+        .trend-currency-chips::-webkit-scrollbar { display: none; }
+        .trend-chip {
+            border: 1px solid var(--chip-border); background: var(--chip-bg); color: var(--chip-text);
+            border-radius: 16px; padding: 6px 12px; font-size: 13px; font-weight: 600;
+            cursor: pointer; flex-shrink: 0; display: flex; align-items: center; gap: 6px;
+        }
+        .trend-chip.active {
+            border-color: var(--primary-color); background: var(--primary-light); color: var(--primary-color);
+        }
+        .trend-pair-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--background-color); border-radius: 12px; padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+        .trend-pair-info { display: flex; flex-direction: column; gap: 2px; }
+        .trend-pair-label { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+        .trend-pair-rate-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+        .trend-current-rate { font-size: 20px; font-weight: 800; color: var(--primary-color); }
+        .trend-period-diff { font-size: 12px; font-weight: 700; }
+        .trend-period-diff.up { color: #E53935; }
+        .trend-period-diff.down { color: #1976D2; }
+        .trend-period-diff.flat { color: var(--text-secondary); }
+        [data-theme="dark"] .trend-period-diff.up { color: #EF5350; }
+        [data-theme="dark"] .trend-period-diff.down { color: #64B5F6; }
+
+        .trend-swap-btn {
+            border: 1px solid var(--chip-border); background: var(--white); color: var(--text-primary);
+            width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .trend-swap-btn:active { background: var(--primary-light); color: var(--primary-color); }
+
+        .trend-period-tabs {
+            display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px;
+        }
+        .trend-period-btn {
+            border: 1px solid var(--chip-border); background: var(--chip-bg); color: var(--text-secondary);
+            border-radius: 8px; padding: 7px 0; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .trend-period-btn.active {
+            border-color: var(--primary-color); background: var(--primary-color); color: #fff;
+        }
+        .trend-chart-box {
+            background: var(--background-color); border-radius: 12px; padding: 10px 10px 6px;
+            position: relative; margin-bottom: 10px;
+        }
+        .trend-hover-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            min-height: 18px; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;
+        }
+        .trend-hover-val { font-weight: 700; color: var(--primary-color); }
+        .trend-svg { width: 100%; height: 175px; display: block; touch-action: none; user-select: none; }
+        .trend-notice {
+            font-size: 11px; color: var(--text-secondary); text-align: right; margin-top: 4px;
+        }
+        .trend-stats-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+        }
+        .trend-stat-card {
+            background: var(--background-color); border-radius: 10px; padding: 10px 8px;
+            display: flex; flex-direction: column; gap: 3px; text-align: center;
+        }
+        .trend-stat-label { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+        .trend-stat-val { font-size: 13px; font-weight: 800; color: var(--text-primary); }
+        .trend-stat-sub { font-size: 10px; color: var(--text-secondary); }
+
     </style>
 <script type="importmap">
 {
@@ -469,25 +559,28 @@
             <span class="header-title" id="appTitle">워니계산기</span>
         </div>
         <div class="header-buttons">
-            <button class="icon-btn" title="업데이트" onclick="forceUpdateRates()"><i class="fas fa-arrows-rotate"></i></button>
-            <button class="icon-btn" title="설정" onclick="openSettingsModal()"><i class="fas fa-gear"></i></button>
+            <button class="icon-btn" id="btnForceUpdate" title="업데이트" onclick="forceUpdateRates()"><i class="fas fa-arrows-rotate"></i></button>
+            <button class="icon-btn" id="btnSettings" title="설정" onclick="openSettingsModal()"><i class="fas fa-gear"></i></button>
         </div>
     </div>
 
     <div class="action-bar">
         <span class="last-updated" id="lastUpdatedText">--</span>
         <div class="action-btn-group">
-            <button class="action-bar-btn" title="기록 보기" onclick="toggleHistoryModal(true)">
+            <button class="action-bar-btn" id="btnTrendAction" title="환율 추세" onclick="openTrendModal()">
+                <i class="fas fa-chart-line"></i> <span id="txtTrendBtn">추세</span>
+            </button>
+            <button class="action-bar-btn" id="btnHistoryAction" title="기록 보기" onclick="toggleHistoryModal(true)">
                 <i class="fas fa-clock-rotate-left"></i> <span id="txtHistoryBtn">기록</span>
             </button>
-            <button class="action-bar-btn" title="저장" onclick="saveHistory()">
+            <button class="action-bar-btn" id="btnSaveAction" title="저장" onclick="saveHistory()">
                 <i class="fas fa-save"></i> <span id="txtSaveBtn">저장</span>
             </button>
         </div>
     </div>
 
     <div class="recycler-view" id="currencyListContainer">
-        <div id="refreshIndicator"><i class="fas fa-spinner fa-spin" style="margin-right:5px;"></i> 업데이트 중...</div>
+        <div id="refreshIndicator"><i class="fas fa-spinner fa-spin" style="margin-right:5px;"></i> <span id="txtUpdating">업데이트 중...</span></div>
     </div>
 
     <div class="quick-btn-scroll">
@@ -527,7 +620,7 @@
     <!-- 모달 (설정, 편집 등) 코드는 기존 구조 유지 -->
     <div id="customEditPopup" class="edit-popup-overlay">
         <div class="edit-popup-box">
-            <div class="edit-popup-title">금액 수정</div>
+            <div class="edit-popup-title" id="txtEditAmountTitle">금액 수정</div>
             <input type="text" id="customEditInput" class="edit-popup-input" inputmode="decimal" placeholder="금액 입력">
             <div class="edit-popup-btns">
                 <button id="btnCancelEdit" class="edit-popup-btn btn-cancel-edit">취소</button>
@@ -538,7 +631,7 @@
 
     <div id="memoEditPopup" class="edit-popup-overlay">
         <div class="edit-popup-box">
-            <div class="edit-popup-title">메모 작성</div>
+            <div class="edit-popup-title" id="txtMemoTitle">메모 작성</div>
             <input type="text" id="memoEditInput" class="edit-popup-input" style="font-size: 16px; font-weight: 500;" placeholder="어디에 쓰셨나요?">
             <div class="edit-popup-btns">
                 <button id="btnCancelMemo" class="edit-popup-btn btn-cancel-edit">취소</button>
@@ -555,7 +648,7 @@
                 <button style="border:none; background:none; font-size:20px; color:var(--text-primary);" onclick="closeWithBack('settingsModal')">&times;</button>
             </div>
             <div class="modal-list">
-                <div class="settings-item" style="display:none" onclick="showToast('광고 제거 기능을 준비 중입니다.')">
+                <div class="settings-item" style="display:none" onclick="showToast(i18n[state.lang].removeAdsSoon)">
                     <div style="display:flex; align-items:center;">
                         <i class="fas fa-ban" style="margin-right:10px; color:var(--text-secondary);"></i>
                         <span id="txtRemoveAds">광고 제거</span>
@@ -626,7 +719,7 @@
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header">
                 <span class="modal-title" id="txtAddRemove">목록 편집</span>
-                <button style="border:none; background:none; font-size:16px; color:var(--primary-color);" onclick="closeWithBack('fullEditModal')">완료</button>
+                <button id="btnDoneFullEdit" style="border:none; background:none; font-size:16px; color:var(--primary-color);" onclick="closeWithBack('fullEditModal')">완료</button>
             </div>
             <div class="search-bar">
                 <div class="search-input-wrapper">
@@ -643,12 +736,12 @@
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header">
                 <span class="modal-title" id="txtQuickEditTitle">빠른 금액 설정</span>
-                <button style="border:none; background:none; font-size:16px; color:var(--primary-color);" onclick="closeWithBack('quickEditModal')">완료</button>
+                <button id="btnDoneQuickEdit" style="border:none; background:none; font-size:16px; color:var(--primary-color);" onclick="closeWithBack('quickEditModal')">완료</button>
             </div>
             <div style="padding:16px; font-size:13px; color:var(--text-secondary); border-bottom:1px solid var(--divider);" id="txtQuickDesc">--</div>
             <div class="modal-list" id="quickEditList"></div>
             <div style="padding:16px;">
-                <button onclick="addQuickPreset()" style="width:100%; padding:12px; background:var(--primary-color); color:#fff; border:none; border-radius:8px; font-weight:bold;">+ 추가</button>
+                <button id="btnAddQuickPreset" onclick="addQuickPreset()" style="width:100%; padding:12px; background:var(--primary-color); color:#fff; border:none; border-radius:8px; font-weight:bold;">+ 추가</button>
             </div>
             <div class="modal-spacer"></div>
         </div>
@@ -659,10 +752,10 @@
             <div class="modal-header">
                 <span class="modal-title" id="txtHistoryTitle">계산 기록</span>
                 <div style="display:flex; align-items:center;">
-                    <button class="modal-action-btn btn-delete-all" onclick="deleteAllHistory()" title="전체 삭제">
+                    <button id="btnDeleteAllHistory" class="modal-action-btn btn-delete-all" onclick="deleteAllHistory()" title="전체 삭제">
                         <i class="fas fa-trash-can"></i>
                     </button>
-                    <button class="modal-action-btn" onclick="shareAllHistory()" style="color:var(--share-color);" title="전체 공유">
+                    <button id="btnShareAllHistory" class="modal-action-btn" onclick="shareAllHistory()" style="color:var(--share-color);" title="전체 공유">
                         <i class="fas fa-share-nodes"></i>
                     </button>
                     <button style="border:none; background:none; font-size:24px; color:var(--text-primary); margin-left:8px;" onclick="closeWithBack('historyModal')">&times;</button>
@@ -673,11 +766,69 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="trendModal" onclick="closeWithBack('trendModal')">
+        <div class="modal-content" style="height:auto; max-height:88%;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title" id="txtTrendTitle">환율 추세</span>
+                <button style="border:none; background:none; font-size:24px; color:var(--text-primary);" onclick="closeWithBack('trendModal')">&times;</button>
+            </div>
+            <div class="trend-body">
+                <div class="trend-currency-chips" id="trendCurrencyChips"></div>
+                <div class="trend-pair-bar">
+                    <div class="trend-pair-info">
+                        <span class="trend-pair-label" id="trendPairLabel">--</span>
+                        <div class="trend-pair-rate-row">
+                            <span class="trend-current-rate" id="trendCurrentRate">--</span>
+                            <span class="trend-period-diff flat" id="trendPeriodDiff"></span>
+                        </div>
+                    </div>
+                    <button class="trend-swap-btn" id="btnTrendSwap" title="통화 방향 전환" onclick="swapTrendPair()">
+                        <i class="fas fa-arrow-right-arrow-left"></i>
+                    </button>
+                </div>
+                <div class="trend-period-tabs" id="trendPeriodTabs">
+                    <button class="trend-period-btn" data-period="7D" onclick="setTrendPeriod('7D')" id="btnPeriod7D">7일</button>
+                    <button class="trend-period-btn active" data-period="30D" onclick="setTrendPeriod('30D')" id="btnPeriod30D">30일</button>
+                    <button class="trend-period-btn" data-period="90D" onclick="setTrendPeriod('90D')" id="btnPeriod90D">90일</button>
+                    <button class="trend-period-btn" data-period="1Y" onclick="setTrendPeriod('1Y')" id="btnPeriod1Y">1년</button>
+                    <button class="trend-period-btn" data-period="3Y" onclick="setTrendPeriod('3Y')" id="btnPeriod3Y">3년</button>
+                    <button class="trend-period-btn" data-period="5Y" onclick="setTrendPeriod('5Y')" id="btnPeriod5Y">5년</button>
+                </div>
+                <div class="trend-chart-box">
+                    <div class="trend-hover-bar">
+                        <span id="trendHoverDate">--</span>
+                        <span class="trend-hover-val" id="trendHoverVal">--</span>
+                    </div>
+                    <div id="trendChartContainer"></div>
+                    <div class="trend-notice" id="trendNotice"></div>
+                </div>
+                <div class="trend-stats-grid">
+                    <div class="trend-stat-card">
+                        <span class="trend-stat-label" id="txtTrendHigh">최고</span>
+                        <span class="trend-stat-val" id="trendStatHigh">--</span>
+                        <span class="trend-stat-sub" id="trendStatHighDate"></span>
+                    </div>
+                    <div class="trend-stat-card">
+                        <span class="trend-stat-label" id="txtTrendLow">최저</span>
+                        <span class="trend-stat-val" id="trendStatLow">--</span>
+                        <span class="trend-stat-sub" id="trendStatLowDate"></span>
+                    </div>
+                    <div class="trend-stat-card">
+                        <span class="trend-stat-label" id="txtTrendAvg">평균</span>
+                        <span class="trend-stat-val" id="trendStatAvg">--</span>
+                        <span class="trend-stat-sub" id="trendStatPoints"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="toast">Message</div>
 
     <script>
         const API_KEY = 'YOUR_API_KEY'; 
         const API_URL = `https://kjw695.github.io/currency-calculator/www/assets/rates.json`;
+        const HISTORY_API_URL = `https://kjw695.github.io/currency-calculator/www/assets/rates_history.json`;
         const PRIVACY_POLICY_URL = "https://denim-recorder-da9.notion.site/2b6dd868fd388073981af42bf80369c0?source=copy_link";
         const CONTACT_EMAIL = "kjw891224@gmail.com";
 
@@ -686,21 +837,53 @@
                 title: '워니계산기', settings: '설정', language: '언어', editList: '통화 목록 편집',
                 darkMode: '다크 모드', editQuick: '빠른 금액 편집', quickDesc: '현재 선택된 통화의 빠른 금액을 수정합니다.',
                 addRemove: '목록 편집', search: '검색 (국가명, 코드)', historyTitle: '계산 기록',
-                update: '업데이트 완료', saved: '저장되었습니다.', unitMan: '만', unitEok: '억', done: '완료',
+                update: '업데이트 완료', updateBtnTitle: '업데이트', updating: '업데이트 중...', refreshing: '새로고침 중...',
+                saved: '저장되었습니다.', unitMan: '만', unitEok: '억', done: '완료', addPresetBtn: '+ 추가',
                 atLeastOne: '최소 1개의 통화는 선택해야 합니다.', emptyHistory: '기록이 없습니다.', standard: '기준',
-                shareTitle: '워니계산기 기록', shareAll: '전체 기록 공유',
-                historyBtn: '기록', saveBtn: '저장', removeAds: '광고 제거', appVersion: '앱 버전',
-                contact: '문의하기', privacy: '개인정보 처리방침'
+                shareTitle: '워니계산기 기록', shareAll: '전체 기록 공유', shareRecordTitle: '기록 공유',
+                historyBtn: '기록', historyBtnTitle: '기록 보기', saveBtn: '저장',
+                trendBtn: '추세', trendBtnTitle: '환율 추세', trendTitle: '환율 추세', trendSwapTitle: '통화 방향 전환',
+                trend7D: '7일', trend30D: '30일', trend90D: '90일', trend1Y: '1년', trend3Y: '3년', trend5Y: '5년',
+                trendHigh: '최고', trendLow: '최저', trendAvg: '평균', trendPointsUnit: '일치',
+                trendFromDate: '부터 데이터 제공', trendNoData: '추세 데이터가 없습니다.', trendLoading: '추세 데이터를 불러오는 중...',
+                trendHoverHint: '차트를 터치하거나 마우스를 올려 날짜별 환율을 확인하세요',
+                removeAds: '광고 제거', removeAdsSoon: '광고 제거 기능을 준비 중입니다.',
+                appVersion: '앱 버전', contact: '문의하기', contactSubject: '워니계산기 문의', privacy: '개인정보 처리방침',
+                offlineMode: '오프라인 모드', copied: '복사됨', copyFailed: '복사 실패 (권한 확인)',
+                enterAmount: '금액을 입력해주세요.', confirmDuplicate: '중복된 값입니다. 저장하시겠습니까?',
+                editAmountTitle: '금액 수정', editAmountPlaceholder: '금액 입력',
+                memoTitle: '메모 작성', memoPlaceholder: '어디에 쓰셨나요?', memoBtnTitle: '메모', memoLabel: '메모',
+                cancel: '취소', modify: '수정', deleteAllTitle: '전체 삭제',
+                allHistoryCopied: '전체 기록이 복사되었습니다.', historyCopied: '기록이 복사되었습니다.',
+                invalidNumber: '유효한 숫자를 입력해주세요.', confirmDelete: '삭제하시겠습니까?',
+                noHistoryToDelete: '삭제할 기록이 없습니다.', confirmDeleteAll: '모든 기록을 삭제하시겠습니까? (복구할 수 없습니다)',
+                allHistoryDeleted: '전체 기록이 삭제되었습니다.', pressBackAgain: "'뒤로' 버튼을 한번 더 누르면 종료됩니다."
             },
             en: {
                 title: 'Woney Calculator', settings: 'Settings', language: 'Language', editList: 'Edit Currency List',
                 darkMode: 'Dark Mode', editQuick: 'Edit Quick Amounts', quickDesc: 'Edit quick amount buttons for the current currency.',
                 addRemove: 'Edit List', search: 'Search (Country, Code)', historyTitle: 'History',
-                update: 'Updated', saved: 'Saved.', unitMan: '0k', unitEok: '00M', done: 'Done',
+                update: 'Updated', updateBtnTitle: 'Update', updating: 'Updating...', refreshing: 'Refreshing...',
+                saved: 'Saved.', unitMan: '0k', unitEok: '00M', done: 'Done', addPresetBtn: '+ Add',
                 atLeastOne: 'At least one currency must be selected.', emptyHistory: 'No history.', standard: 'Standard',
-                shareTitle: 'Woney History', shareAll: 'Share All History',
-                historyBtn: 'History', saveBtn: 'Save', removeAds: 'Remove Ads', appVersion: 'App Version',
-                contact: 'Contact Us', privacy: 'Privacy Policy'
+                shareTitle: 'Woney History', shareAll: 'Share All History', shareRecordTitle: 'Share History',
+                historyBtn: 'History', historyBtnTitle: 'View History', saveBtn: 'Save',
+                trendBtn: 'Trend', trendBtnTitle: 'Exchange Rate Trend', trendTitle: 'Exchange Rate Trend', trendSwapTitle: 'Swap Currencies',
+                trend7D: '7D', trend30D: '30D', trend90D: '90D', trend1Y: '1Y', trend3Y: '3Y', trend5Y: '5Y',
+                trendHigh: 'High', trendLow: 'Low', trendAvg: 'Average', trendPointsUnit: 'pts',
+                trendFromDate: 'Data available from ', trendNoData: 'No trend data available.', trendLoading: 'Loading trend data...',
+                trendHoverHint: 'Touch or hover on the chart to inspect rates by date',
+                removeAds: 'Remove Ads', removeAdsSoon: 'Ad removal is coming soon.',
+                appVersion: 'App Version', contact: 'Contact Us', contactSubject: 'Woney Calculator Inquiry', privacy: 'Privacy Policy',
+                offlineMode: 'Offline Mode', copied: 'Copied', copyFailed: 'Copy failed (check permissions)',
+                enterAmount: 'Please enter an amount.', confirmDuplicate: 'Duplicate value. Save anyway?',
+                editAmountTitle: 'Edit Amount', editAmountPlaceholder: 'Enter amount',
+                memoTitle: 'Add Memo', memoPlaceholder: 'What was this for?', memoBtnTitle: 'Memo', memoLabel: 'Memo',
+                cancel: 'Cancel', modify: 'Update', deleteAllTitle: 'Delete All',
+                allHistoryCopied: 'All history copied.', historyCopied: 'History copied.',
+                invalidNumber: 'Please enter a valid number.', confirmDelete: 'Delete this item?',
+                noHistoryToDelete: 'No history to delete.', confirmDeleteAll: 'Delete all history? (Cannot be undone)',
+                allHistoryDeleted: 'All history deleted.', pressBackAgain: 'Press back again to exit.'
             }
         };
 
@@ -782,7 +965,18 @@
             amounts: {},
             rates: {},
             history: [],
-            customPresets: {}
+            customPresets: {},
+            historyDays: null,
+            historyDates: []
+        };
+
+        // 환율 추세 모달 상태
+        const trendState = {
+            baseCode: 'USD',
+            quoteCode: 'KRW',
+            period: '30D',
+            loading: false,
+            points: []
         };
 
         function loadState() {
@@ -855,7 +1049,7 @@
                    const savedTime = localStorage.getItem('calc_last_ts');
                     updateTimeText(savedTime ? parseInt(savedTime) : null);
                     calculate();
-                    showToast("오프라인 모드");
+                    showToast(i18n[state.lang].offlineMode);
                 } catch (assetError) {
                     console.log("Assets failed, using mock data.");
                     if(savedRates) { 
@@ -865,7 +1059,64 @@
                         generateMockRates(); 
                     }
                     calculate();
-                    showToast("오프라인 모드");
+                    showToast(i18n[state.lang].offlineMode);
+                }
+            }
+        }
+
+        /**
+         * 환율 추세 이력(rates_history.json)을 불러온다.
+         * 오프라인 에셋을 먼저 빠르게 표시하고, 원격 파일이 더 최신이면 갱신한다.
+         */
+        async function fetchRatesHistory() {
+            if (trendState.loading) return;
+            trendState.loading = true;
+
+            const applyHistoryData = (data) => {
+                if (!data || !data.days) return false;
+                const dates = Object.keys(data.days).sort();
+                if (dates.length === 0) return false;
+                state.historyDays = data.days;
+                state.historyDates = dates;
+                return true;
+            };
+
+            let loadedLastDate = '';
+            try {
+                const localRes = await fetch('./assets/rates_history.json');
+                if (localRes.ok) {
+                    const localData = await localRes.json();
+                    if (applyHistoryData(localData)) {
+                        loadedLastDate = state.historyDates[state.historyDates.length - 1];
+                        renderList();
+                        if (document.getElementById('trendModal').classList.contains('active')) {
+                            renderTrendModal();
+                        }
+                    }
+                }
+            } catch (e) {
+                console.log('로컬 추세 데이터 로드 실패:', e);
+            }
+
+            try {
+                const remoteRes = await fetch(HISTORY_API_URL);
+                if (remoteRes.ok) {
+                    const remoteData = await remoteRes.json();
+                    const remoteDates = remoteData && remoteData.days ? Object.keys(remoteData.days).sort() : [];
+                    const remoteLastDate = remoteDates.length > 0 ? remoteDates[remoteDates.length - 1] : '';
+                    if (remoteLastDate && remoteLastDate >= loadedLastDate && applyHistoryData(remoteData)) {
+                        renderList();
+                        if (document.getElementById('trendModal').classList.contains('active')) {
+                            renderTrendModal();
+                        }
+                    }
+                }
+            } catch (e) {
+                console.log('원격 추세 데이터 로드 생략(오프라인 또는 미배포)');
+            } finally {
+                trendState.loading = false;
+                if (document.getElementById('trendModal').classList.contains('active')) {
+                    renderTrendModal();
                 }
             }
         }
@@ -918,6 +1169,12 @@
 
             const baseKRW = baseAmount / activeRate;
 
+            const listItems = document.querySelectorAll('#currencyListContainer .list-item');
+            const selectedItem = document.querySelector('#currencyListContainer .list-item.selected');
+            const canPatchInPlace = listItems.length === state.codes.length
+                && selectedItem
+                && selectedItem.getAttribute('data-code') === active;
+
             state.codes.forEach(code => {
                 if (code === active) return; 
                 
@@ -937,20 +1194,25 @@
                 }
                 
                 state.amounts[code] = str;
-              // [성능 최적화] 전체 리스트를 다시 그리지 않고(renderList X), 해당 요소만 찾아 숫자 업데이트
-                // 이렇게 하면 입력 반응 속도가 훨씬 빨라집니다.
-                const item = document.querySelector(`.list-item[data-code="${code}"]`);
-                if (item) {
-                    const amountEl = item.querySelector('.amount-text');
-                    // const rateEl = item.querySelector('.rate-info-text'); // 환율 정보는 변동 없으므로 굳이 업데이트 안 해도 됨
-                    if(amountEl) amountEl.innerText = formatMoney(str, code);
+                if (canPatchInPlace) {
+                    const item = document.querySelector(`.list-item[data-code="${code}"]`);
+                    if (item) {
+                        const amountEl = item.querySelector('.amount-text');
+                        if (amountEl) amountEl.innerText = formatMoney(str, code);
+                    }
                 }
             });
-  
-        
+
+            if (canPatchInPlace) {
+                const activeAmountEl = selectedItem.querySelector('.amount-text');
+                if (activeAmountEl) activeAmountEl.innerText = formatMoney(expression, active);
+                const activePreviewEl = selectedItem.querySelector('.rate-info-text');
+                if (activePreviewEl) activePreviewEl.innerText = formatExpressionPreview(expression);
+            } else {
+                renderList();
+            }
 
             saveState();
-            renderList();
         }
 
         function calculate() {
@@ -992,38 +1254,133 @@
             return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        function formatExchangeRate(code) {
+        /**
+         * 현재 활성 통화와 대상 통화 간의 표시 방향(기준 통화, 비교 통화, 기준 단위)을 결정한다.
+         * @param {string} code 대상 통화 코드
+         * @returns {{base: string, quote: string, unit: number} | null}
+         */
+        function resolveExchangePair(code) {
             const info = allCurrencies[code];
             const activeInfo = allCurrencies[state.activeCode];
-            if (!state.rates[state.activeCode] || !state.rates[code]) return '';
-            
-            const unitNameTarget = state.lang === 'ko' ? info.unitKo : info.unitEn;
-            const unitNameActive = state.lang === 'ko' ? activeInfo.unitKo : activeInfo.unitEn;
+            if (!info || !activeInfo || !state.rates[state.activeCode] || !state.rates[code]) return null;
 
             const rateActiveToTarget = state.rates[code] / state.rates[state.activeCode];
-            
             if (state.activeCode === 'KRW') {
-                const targetUnit = info.displayUnit || 1;
-                const valInKrw = targetUnit * (1 / rateActiveToTarget);
-                return `${targetUnit.toLocaleString()} ${unitNameTarget} = ${formatRateValue(valInKrw.toString(), 'KRW')} ${unitNameActive}`;
-            } else if (code === 'KRW') {
-                const activeUnit = activeInfo.displayUnit || 1;
-                const valInKrw = activeUnit * rateActiveToTarget;
-                return `${activeUnit.toLocaleString()} ${unitNameActive} = ${formatRateValue(valInKrw.toString(), 'KRW')} ${unitNameTarget}`;
-            } else {
-                if (rateActiveToTarget < 1) { 
-                    const targetUnit = info.displayUnit || 1;
-                    const valInActive = targetUnit * (1 / rateActiveToTarget);
-                    return `${targetUnit.toLocaleString()} ${unitNameTarget} = ${formatRateValue(valInActive.toString(), state.activeCode)} ${unitNameActive}`;
-                } else {
-                    const activeUnit = activeInfo.displayUnit || 1;
-                    const valInTarget = activeUnit * rateActiveToTarget;
-                    return `${activeUnit.toLocaleString()} ${unitNameActive} = ${formatRateValue(valInTarget.toString(), code)} ${unitNameTarget}`;
-                }
+                return { base: code, quote: 'KRW', unit: info.displayUnit || 1 };
             }
+            if (code === 'KRW') {
+                return { base: state.activeCode, quote: 'KRW', unit: activeInfo.displayUnit || 1 };
+            }
+            if (rateActiveToTarget < 1) {
+                return { base: code, quote: state.activeCode, unit: info.displayUnit || 1 };
+            }
+            return { base: state.activeCode, quote: code, unit: activeInfo.displayUnit || 1 };
         }
 
+        /**
+         * 주어진 일별 환율 맵에서 baseCode의 displayUnit 기준 quoteCode 환산 값을 계산한다.
+         * @param {Record<string, number>} dayRates KRW 기준 환율 객체
+         * @param {string} baseCode 기준 통화 코드
+         * @param {string} quoteCode 대상 통화 코드
+         * @returns {number | null}
+         */
+        function computePairRate(dayRates, baseCode, quoteCode) {
+            if (!dayRates || !dayRates[baseCode] || !dayRates[quoteCode]) return null;
+            const baseInfo = allCurrencies[baseCode];
+            const unit = (baseInfo && baseInfo.displayUnit) || 1;
+            const val = unit * (dayRates[quoteCode] / dayRates[baseCode]);
+            return Number.isFinite(val) && val > 0 ? val : null;
+        }
+
+        /**
+         * 환율 수치의 자릿수에 맞춰 보기 좋게 포맷한다.
+         * @param {number} val 환율 수치
+         * @returns {string}
+         */
+        function formatTrendNumber(val) {
+            const absVal = Math.abs(val);
+            const digits = absVal >= 100 ? 2 : (absVal >= 1 ? 2 : 4);
+            return val.toLocaleString(undefined, {
+                minimumFractionDigits: digits,
+                maximumFractionDigits: digits
+            });
+        }
+
+        /**
+         * 비활성 통화 행에 표시할 전일 대비 등락 배지 HTML을 생성한다.
+         * @param {string} code 통화 코드
+         * @returns {string}
+         */
+        function getDayChangeBadgeHtml(code) {
+            if (!state.historyDays || state.historyDates.length < 2) return '';
+            const pair = resolveExchangePair(code);
+            if (!pair) return '';
+
+            // 해당 통화 쌍이 모두 존재하는 최근 2개 날짜를 뒤에서부터 탐색
+            let latestVal = null;
+            let prevVal = null;
+            for (let i = state.historyDates.length - 1; i >= 0; i--) {
+                const v = computePairRate(state.historyDays[state.historyDates[i]], pair.base, pair.quote);
+                if (v === null) continue;
+                if (latestVal === null) {
+                    latestVal = v;
+                } else {
+                    prevVal = v;
+                    break;
+                }
+            }
+            if (latestVal === null || prevVal === null || prevVal === 0) return '';
+
+            const pct = ((latestVal - prevVal) / prevVal) * 100;
+            let cls = 'flat';
+            let signText = '0.00%';
+            if (pct >= 0.01) {
+                cls = 'up';
+                signText = `▲ +${pct.toFixed(2)}%`;
+            } else if (pct <= -0.01) {
+                cls = 'down';
+                signText = `▼ ${pct.toFixed(2)}%`;
+            }
+            return `<span class="rate-change-badge ${cls}" onclick="openTrendModal('${code}'); event.stopPropagation();">${signText}</span>`;
+        }
+
+        function formatExchangeRate(code) {
+            const pair = resolveExchangePair(code);
+            if (!pair) return '';
+            const baseInfo = allCurrencies[pair.base];
+            const quoteInfo = allCurrencies[pair.quote];
+            const unitNameBase = state.lang === 'ko' ? baseInfo.unitKo : baseInfo.unitEn;
+            const unitNameQuote = state.lang === 'ko' ? quoteInfo.unitKo : quoteInfo.unitEn;
+            const val = pair.unit * (state.rates[pair.quote] / state.rates[pair.base]);
+            return `${pair.unit.toLocaleString()} ${unitNameBase} = ${formatRateValue(val.toString(), pair.quote)} ${unitNameQuote}`;
+        }
+
+        /**
+         * 선택된 통화에 수식(연산자)이 입력 중일 때 실시간 계산 미리보기 문자열을 반환한다.
+         * @param {string} expression 현재 입력된 숫자 또는 수식 문자열
+         * @returns {string} '= 계산결과' 형식의 미리보기 문자열 (단순 숫자면 빈 문자열)
+         */
+        function formatExpressionPreview(expression) {
+            if (!expression) return '';
+            const exprStr = expression.toString();
+            // 연산자가 포함된 수식일 때만 미리보기 표시
+            if (!/[\+\-\*\/\%]/.test(exprStr)) return '';
+
+            const result = safeEvaluate(exprStr);
+            if (isNaN(result) || !isFinite(result)) return '';
+
+            // 부동소수점 오차(예: 0.1+0.2)를 정리하고 천 단위 콤마 적용
+            const formatted = Number(result.toFixed(6)).toLocaleString(undefined, {
+                maximumFractionDigits: 6
+            });
+            return `= ${formatted}`;
+        }
+
+        // 드래그 순서 이동 직후 click 이벤트가 오발하는 것을 방지하는 플래그
+        let isDraggingCurrency = false;
+
         function setActive(code) {
+            if (isDraggingCurrency) return;
             state.activeCode = code;
             renderList();
         }
@@ -1032,7 +1389,7 @@
 
         function renderList() {
             const container = document.getElementById('currencyListContainer');
-            container.innerHTML = '<div id="refreshIndicator"><i class="fas fa-spinner fa-spin" style="margin-right:5px;"></i> 업데이트 중...</div>';
+            container.innerHTML = `<div id="refreshIndicator"><i class="fas fa-spinner fa-spin" style="margin-right:5px;"></i> <span id="txtUpdating">${i18n[state.lang].updating}</span></div>`;
             
             if(state.codes.length === 0) { state.codes.push('KRW'); saveState(); }
 
@@ -1059,14 +1416,14 @@
                         <div class="flag-wrapper" onclick="openFullEditModal(); event.stopPropagation();">
                             <div class="flag-icon"><span class="fi fi-${info.flag}"></span></div>
                         </div>
-                        <div class="country-info">
+                        <div class="country-info" onclick="setActive('${code}')">
                             <span class="country-name">${name}</span>
                             <span class="currency-code">${code}</span>
                         </div>
                     </div>
                     <div class="item-right" onclick="setActive('${code}')">
                         <span class="amount-text">${formatMoney(amountStr, code)}</span>
-                        <div class="rate-info-text">${formatExchangeRate(code)}</div>
+                        <div class="rate-info-text">${isSelected ? formatExpressionPreview(amountStr) : `<div class="rate-info-row"><span>${formatExchangeRate(code)}</span>${getDayChangeBadgeHtml(code)}</div>`}</div>
                     </div>
                 `;
                 
@@ -1077,11 +1434,11 @@
                         const textToCopy = state.amounts[code].replace(/,/g, '');
                         navigator.clipboard.writeText(textToCopy).then(() => {
                             if(navigator.vibrate) navigator.vibrate(50);
-                            showToast(`${info.symbol}${textToCopy} 복사됨`);
+                            showToast(`${info.symbol}${textToCopy} ${i18n[state.lang].copied}`);
                             li.classList.add('copy-anim');
                             setTimeout(() => li.classList.remove('copy-anim'), 200);
                         }).catch(() => {
-                            showToast("복사 실패 (권한 확인)");
+                            showToast(i18n[state.lang].copyFailed);
                         });
                     }, 500); 
                 }, {passive: true});
@@ -1126,11 +1483,28 @@
             quickBox.appendChild(editBtn);
         }
 
-        function setActive(code) { state.activeCode = code; renderList();}
+        /**
+         * 계산 결과를 해당 통화의 소수점 정책에 맞게 문자열로 포맷한다.
+         * 정수 통화(decimals === 0)는 정수로 반올림하고, 소수점 통화는 decimals 자릿수까지 유지한다.
+         * @param {number} result 계산 결과 숫자
+         * @param {string} code 통화 코드
+         * @returns {string}
+         */
+        function formatEvaluatedAmount(result, code) {
+            if (isNaN(result) || !isFinite(result)) return '0';
+            const info = allCurrencies[code];
+            const decimals = info ? info.decimals : 0;
+            if (decimals > 0) {
+                return Number(result.toFixed(decimals)).toString();
+            }
+            return Math.round(result).toString();
+        }
 
         function addAmount(val) {
-            const current = parseFloat(state.amounts[state.activeCode]) || 0;
-            state.amounts[state.activeCode] = (current + val).toString();
+            const currentRaw = state.amounts[state.activeCode] || '0';
+            const evaluated = safeEvaluate(currentRaw.toString());
+            const safeCurrent = (isNaN(evaluated) || !isFinite(evaluated)) ? 0 : evaluated;
+            state.amounts[state.activeCode] = formatEvaluatedAmount(safeCurrent + val, state.activeCode);
             calculate();
         }
 
@@ -1153,78 +1527,159 @@
                 return 0;
             }
         }
-let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
+let isDelLongPressed = false; // 꾹 누르기 상태 체크
+
+        // 키보드 입력과 키패드 버튼 값을 통일하는 매핑 테이블
+        const KEY_TO_KEYPAD_VALUE = {
+            '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+            '5': '5', '6': '6', '7': '7', '8': '8', '9': '9',
+            '.': '.', '+': '+', '-': '-', '*': '*', '/': '/', '%': '%',
+            'Enter': '=', '=': '=',
+            'Backspace': 'DEL',
+            'Escape': 'AC', 'Delete': 'AC', 'c': 'AC', 'C': 'AC'
+        };
+
+        /**
+         * 키패드 버튼 클릭 및 데스크톱 키보드 입력을 공통으로 처리한다.
+         * @param {string} val 입력된 키패드 값 ('0'~'9', 연산자, 'AC', 'DEL', '=')
+         */
+        function handleKeypadInput(val) {
+            const active = state.activeCode;
+            let cur = state.amounts[active];
+            if (typeof cur === 'undefined' || cur === null || cur === 'NaN') {
+                cur = '0';
+            }
+            cur = cur.toString();
+
+            if (val === 'AC') {
+                cur = '0';
+            }
+            else if (val === 'DEL') {
+                cur = cur.slice(0, -1);
+                if (cur === '' || cur.length === 0) cur = '0';
+            }
+            else if (val === '=') {
+                const result = safeEvaluate(cur);
+                cur = formatEvaluatedAmount(result, active);
+            }
+            else if (val === '%') {
+                const lastChar = cur.slice(-1);
+                if (['+', '-', '*', '/', '.'].includes(lastChar)) return;
+                cur += '%';
+            }
+            else {
+                const ops = ['+', '-', '*', '/', '%'];
+                const lastChar = cur.slice(-1);
+                const isLastOp = ops.includes(lastChar);
+                const isNewOp = ops.includes(val);
+
+                if (val === '.') {
+                    const parts = cur.split(/[\+\-\*\/\%]/);
+                    const currentNum = parts[parts.length - 1];
+                    if (currentNum.includes('.')) return;
+                }
+
+                if (val === '00') {
+                    if (cur === '0') return;
+                    if (isLastOp) val = '0';
+                }
+
+                if (cur === '0' && !isNewOp && val !== '.') {
+                    cur = val;
+                } else {
+                    if (isLastOp && isNewOp) {
+                        cur = cur.slice(0, -1) + val;
+                    } else {
+                        cur += val;
+                    }
+                }
+            }
+
+            state.amounts[active] = cur;
+
+            const activeItem = document.querySelector(`.list-item[data-code="${active}"] .amount-text`);
+            if (activeItem) activeItem.innerText = formatMoney(cur, active);
+
+            calculateWithExpression();
+            if (navigator.vibrate) navigator.vibrate(10);
+        }
+
+        /**
+         * 키보드 입력 시 대응하는 키패드 버튼에 짧은 눌림 효과를 표시한다.
+         * @param {string} val 키패드 버튼의 data-value 값
+         */
+        function flashKeypadButton(val) {
+            const targetBtn = document.querySelector(`.keypad-btn[data-value="${val}"]`);
+            if (!targetBtn) return;
+            targetBtn.classList.add('key-active');
+            setTimeout(() => targetBtn.classList.remove('key-active'), 120);
+        }
 
         document.querySelectorAll('.keypad-btn').forEach(btn => {
             btn.onclick = (e) => {
-                e.preventDefault(); 
-                let val = btn.dataset.value; 
-                const active = state.activeCode;
-                
-                // [추가] 꾹 눌러서 연속으로 지워졌을 때는 일반 클릭 무시
+                e.preventDefault();
+                const val = btn.dataset.value;
+
+                // 꾹 눌러서 연속으로 지워졌을 때는 일반 클릭 무시
                 if (val === 'DEL' && isDelLongPressed) {
                     isDelLongPressed = false;
                     return;
                 }
-                
-                let cur = state.amounts[active];
-                if (typeof cur === 'undefined' || cur === null || cur === 'NaN') {
-                    cur = '0';
-                }
-                cur = cur.toString();
 
-                if (val === 'AC') {
-                    cur = '0';
-                }
-                else if (val === 'DEL') {
-                    cur = cur.slice(0, -1);
-                    if (cur === '' || cur.length === 0) cur = '0';
-                }
-                else if (val === '=') {
-                    const result = safeEvaluate(cur);
-                    cur = Math.round(result).toString(); 
-                }
-                else if (val === '%') {
-                   const lastChar = cur.slice(-1);
-                   if (['+', '-', '*', '/', '.'].includes(lastChar)) return;
-                   cur += '%'; 
-                }
-                else {
-                    const ops = ['+', '-', '*', '/', '%'];
-                    const lastChar = cur.slice(-1);
-                    const isLastOp = ops.includes(lastChar);
-                    const isNewOp = ops.includes(val);
-
-                    if (val === '.') {
-                        const parts = cur.split(/[\+\-\*\/\%]/);
-                        const currentNum = parts[parts.length - 1];
-                        if (currentNum.includes('.')) return; 
-                    }
-
-                    if (val === '00') {
-                        if (cur === '0') return; 
-                        if (isLastOp) val = '0'; 
-                    }
-
-                    if (cur === '0' && !isNewOp && val !== '.') {
-                         cur = val; 
-                    } else {
-                        if (isLastOp && isNewOp) {
-                            cur = cur.slice(0, -1) + val;
-                        } else {
-                            cur += val;
-                        }
-                    }
-                }
-
-                state.amounts[active] = cur;
-                
-                const activeItem = document.querySelector(`.list-item[data-code="${active}"] .amount-text`);
-                if (activeItem) activeItem.innerText = formatMoney(cur, active);
-
-                calculateWithExpression(); 
-                if (navigator.vibrate) navigator.vibrate(10);
+                // Enter 키 입력 시 마지막으로 포커스된 버튼이 재실행되지 않도록 포커스 해제
+                btn.blur();
+                handleKeypadInput(val);
             };
+        });
+
+        // 데스크톱/웹 환경 키보드 입력 지원
+        document.addEventListener('keydown', (e) => {
+            // 브라우저 기본 단축키(복사, 새로고침 등)는 방해하지 않음
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+            const editPopup = document.getElementById('customEditPopup');
+            if (editPopup && editPopup.classList.contains('active')) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveEditedHistory();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeWithBack('customEditPopup');
+                }
+                return;
+            }
+
+            const memoPopup = document.getElementById('memoEditPopup');
+            if (memoPopup && memoPopup.classList.contains('active')) {
+                // 입력창 외부 포커스 상태에서도 ESC 닫기 보장
+                if (e.key === 'Escape' && e.target.id !== 'memoEditInput') {
+                    e.preventDefault();
+                    closeWithBack('memoEditPopup');
+                }
+                return;
+            }
+
+            const activeModal = document.querySelector('.modal-overlay.active');
+            if (activeModal) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeWithBack(activeModal.id);
+                }
+                return;
+            }
+
+            // 입력 요소에 포커스가 있는 경우 계산기 입력 가로채기 방지
+            const tag = e.target && e.target.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) {
+                return;
+            }
+
+            const mappedVal = KEY_TO_KEYPAD_VALUE[e.key];
+            if (!mappedVal) return;
+
+            e.preventDefault();
+            handleKeypadInput(mappedVal);
+            flashKeypadButton(mappedVal);
         });
 
         // ==========================================================
@@ -1259,8 +1714,7 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
             const num = parseFloat(amt ? amt.replace(/,/g, '') : 0);
 
             if (!amt || isNaN(num) || num <= 0) {
-                const msg = state.lang === 'ko' ? "금액을 입력해주세요." : "Please enter an amount.";
-                showToast(msg);
+                showToast(i18n[state.lang].enterAmount);
                 return;
             }
 
@@ -1270,12 +1724,8 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
                 const lastItem = state.history[state.history.length - 1];
                 // 마지막 기록의 코드와 금액이 현재와 완전히 같다면?
                 if (lastItem.code === state.activeCode && parseFloat(lastItem.amount) === num) {
-                    const confirmMsg = state.lang === 'ko' 
-                        ? "중복된 값입니다. 저장하시겠습니까?" 
-                        : "Duplicate value. Save anyway?";
-                    
                     // 사용자가 '취소'를 누르면 함수를 여기서 종료합니다. (저장 안 함)
-                    if (!confirm(confirmMsg)) {
+                    if (!confirm(i18n[state.lang].confirmDuplicate)) {
                         return;
                     }
                 }
@@ -1301,20 +1751,17 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
         function closeWithBack(id) {
             if(document.getElementById(id).classList.contains('active')) history.back();
         }
-       window.onpopstate = function(event) {
-            const editPopup = document.getElementById('customEditPopup');
-            if (editPopup && editPopup.classList.contains('active')) {
-                editPopup.classList.remove('active');
-                return;
+        window.onpopstate = function(event) {
+            // 팝업이 열려 있으면 최우선으로 닫기
+            const popupIds = ['customEditPopup', 'memoEditPopup'];
+            for (const id of popupIds) {
+                const popup = document.getElementById(id);
+                if (popup && popup.classList.contains('active')) {
+                    popup.classList.remove('active');
+                    return;
+                }
             }
-            
-            // [추가] 메모 팝업 뒤로 가기 처리
-            const memoPopup = document.getElementById('memoEditPopup');
-            if (memoPopup && memoPopup.classList.contains('active')) {
-                memoPopup.classList.remove('active');
-                return;
-            }
-            
+
             document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
         };
 
@@ -1325,7 +1772,8 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
         }
         
         function sendEmail() {
-            window.location.href = `mailto:${CONTACT_EMAIL}?subject=워니계산기 문의`;
+            const subject = encodeURIComponent(i18n[state.lang].contactSubject);
+            window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}`;
         }
 
         function openFullEditModal() { 
@@ -1505,33 +1953,96 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
             renderList();
         }
 
-        // 3. 언어 변경 시 모든 텍스트 업데이트
+        // 3. 언어 변경 시 모든 텍스트, placeholder, title 속성 일괄 업데이트
         function updateLangUI() {
             const t = i18n[state.lang];
-            document.getElementById('appTitle').innerText = t.title;
-            document.getElementById('txtSettings').innerText = t.settings;
-            document.getElementById('txtLanguage').innerText = t.language;
-            document.getElementById('txtEditList').innerText = t.editList;
-            document.getElementById('txtAddRemove').innerText = t.addRemove;
-            document.getElementById('txtHistoryTitle').innerText = t.historyTitle;
-            document.getElementById('txtDarkMode').innerText = t.darkMode;
-            document.getElementById('txtEditQuick').innerText = t.editQuick;
-            document.getElementById('txtQuickEditTitle').innerText = t.editQuick;
-            document.getElementById('txtHistoryBtn').innerText = t.historyBtn;
-            document.getElementById('txtSaveBtn').innerText = t.saveBtn;
-            document.getElementById('txtRemoveAds').innerText = t.removeAds;
-            document.getElementById('txtVersion').innerText = t.appVersion;
-            document.getElementById('txtContact').innerText = t.contact;
-            document.getElementById('txtPrivacy').innerText = t.privacy;
-            
-            document.getElementById('fullEditSearch').placeholder = t.search;
+            document.documentElement.lang = state.lang;
+
+            // ID별 본문 텍스트 매핑
+            const textMap = {
+                appTitle: t.title,
+                txtSettings: t.settings,
+                txtLanguage: t.language,
+                txtEditList: t.editList,
+                txtAddRemove: t.addRemove,
+                txtHistoryTitle: t.historyTitle,
+                txtDarkMode: t.darkMode,
+                txtEditQuick: t.editQuick,
+                txtQuickEditTitle: t.editQuick,
+                txtHistoryBtn: t.historyBtn,
+                txtSaveBtn: t.saveBtn,
+                txtRemoveAds: t.removeAds,
+                txtVersion: t.appVersion,
+                txtContact: t.contact,
+                txtPrivacy: t.privacy,
+                txtUpdating: t.updating,
+                txtTrendBtn: t.trendBtn,
+                txtTrendTitle: t.trendTitle,
+                btnPeriod7D: t.trend7D,
+                btnPeriod30D: t.trend30D,
+                btnPeriod90D: t.trend90D,
+                btnPeriod1Y: t.trend1Y,
+                btnPeriod3Y: t.trend3Y,
+                btnPeriod5Y: t.trend5Y,
+                txtTrendHigh: t.trendHigh,
+                txtTrendLow: t.trendLow,
+                txtTrendAvg: t.trendAvg,
+                txtEditAmountTitle: t.editAmountTitle,
+                btnCancelEdit: t.cancel,
+                btnSaveEdit: t.modify,
+                txtMemoTitle: t.memoTitle,
+                btnCancelMemo: t.cancel,
+                btnSaveMemo: t.saveBtn,
+                btnDoneFullEdit: t.done,
+                btnDoneQuickEdit: t.done,
+                btnAddQuickPreset: t.addPresetBtn
+            };
+            Object.entries(textMap).forEach(([id, text]) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = text;
+            });
+
+            // ID별 placeholder 매핑
+            const placeholderMap = {
+                fullEditSearch: t.search,
+                customEditInput: t.editAmountPlaceholder,
+                memoEditInput: t.memoPlaceholder
+            };
+            Object.entries(placeholderMap).forEach(([id, text]) => {
+                const el = document.getElementById(id);
+                if (el) el.placeholder = text;
+            });
+
+            // ID별 title(툴팁) 매핑
+            const titleMap = {
+                btnForceUpdate: t.updateBtnTitle,
+                btnSettings: t.settings,
+                btnTrendAction: t.trendBtnTitle,
+                btnTrendSwap: t.trendSwapTitle,
+                btnHistoryAction: t.historyBtnTitle,
+                btnSaveAction: t.saveBtn,
+                btnDeleteAllHistory: t.deleteAllTitle,
+                btnShareAllHistory: t.shareAll
+            };
+            Object.entries(titleMap).forEach(([id, text]) => {
+                const el = document.getElementById(id);
+                if (el) el.title = text;
+            });
+
             document.getElementById('btnLangKo').className = `lang-btn ${state.lang==='ko'?'active':''}`;
             document.getElementById('btnLangEn').className = `lang-btn ${state.lang==='en'?'active':''}`;
             document.getElementById('btnThemeLight').className = `lang-btn ${state.theme==='light'?'active':''}`;
             document.getElementById('btnThemeDark').className = `lang-btn ${state.theme==='dark'?'active':''}`;
-            
-            document.title = t.title; 
+
+            // 기존 기준 시각 텍스트("기준" / "Standard")도 현재 언어로 갱신
+            const lastUpdate = parseInt(localStorage.getItem('calc_last_ts') || '0');
+            if (lastUpdate > 0) updateTimeText(lastUpdate);
+
+            document.title = t.title;
             renderList();
+            if (document.getElementById('trendModal').classList.contains('active')) {
+                renderTrendModal();
+            }
         }
 
         function setLanguage(l) { state.lang = l; saveState(); updateLangUI(); }
@@ -1573,21 +2084,30 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
                     const info = allCurrencies[h.code];
                     const div = document.createElement('div');
                     div.className = 'history-item';
-                    // [추가] 메모가 있으면 태그 생성
-                    const memoHtml = h.memo ? `<div class="history-memo"><i class="fas fa-hashtag" style="margin-right:4px;"></i>${h.memo}</div>` : '';
-
                     div.innerHTML = `
-                        <div style="flex: 1; min-width: 0; padding-right: 10px;">
+                        <div class="history-info-col" style="flex: 1; min-width: 0; padding-right: 10px;">
                             <div class="history-date">${h.date}</div>
                             <div class="history-val">${info.symbol} ${parseFloat(h.amount).toLocaleString()} ${h.code}</div>
-                            ${memoHtml} </div>
+                        </div>
                         <div class="history-btn-group">
-                            <button class="history-action-btn btn-memo" onclick="editMemo(${originalIndex}); event.stopPropagation();" title="메모"><i class="fas fa-note-sticky"></i></button>
+                            <button class="history-action-btn btn-memo" onclick="editMemo(${originalIndex}); event.stopPropagation();" title="${i18n[state.lang].memoBtnTitle}"><i class="fas fa-note-sticky"></i></button>
                             <button class="history-action-btn btn-share" onclick="shareHistory(${originalIndex}); event.stopPropagation();"><i class="fas fa-share-nodes"></i></button>
                             <button class="history-action-btn btn-edit" onclick="editHistory(${originalIndex}); event.stopPropagation();"><i class="fas fa-pen"></i></button>
                             <button class="history-action-btn btn-del" onclick="deleteHistory(${originalIndex}); event.stopPropagation();"><i class="fas fa-trash"></i></button>
                         </div>
                     `;
+
+                    // XSS 방지를 위해 사용자 입력 메모는 innerHTML 대신 텍스트 노드로 삽입
+                    if (h.memo) {
+                        const memoEl = document.createElement('div');
+                        memoEl.className = 'history-memo';
+                        const iconEl = document.createElement('i');
+                        iconEl.className = 'fas fa-hashtag';
+                        iconEl.style.marginRight = '4px';
+                        memoEl.appendChild(iconEl);
+                        memoEl.appendChild(document.createTextNode(h.memo));
+                        div.querySelector('.history-info-col').appendChild(memoEl);
+                    }
                     div.onclick = (e) => {
                         if(e.target.closest('.history-action-btn')) return;
                         state.activeCode = h.code; state.amounts[h.code] = h.amount;
@@ -1599,32 +2119,36 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
         }
 
         function shareAllHistory() {
-            if (state.history.length === 0) return showToast(i18n[state.lang].emptyHistory);
+            const t = i18n[state.lang];
+            if (state.history.length === 0) return showToast(t.emptyHistory);
             
-            let text = `[${i18n[state.lang].shareTitle}]\n\n`;
+            let text = `[${t.shareTitle}]\n\n`;
             state.history.slice().reverse().forEach(h => {
                 const info = allCurrencies[h.code];
+                const countryName = state.lang === 'ko' ? info.nameKo : info.nameEn;
                 const memoText = h.memo ? ` (${h.memo})` : '';
-                text += `${h.date} : ${info.symbol} ${parseFloat(h.amount).toLocaleString()} ${info.nameKo}${memoText}\n`;
+                text += `${h.date} : ${info.symbol} ${parseFloat(h.amount).toLocaleString()} ${countryName}${memoText}\n`;
             });
 
             if (navigator.share) {
-                navigator.share({ title: i18n[state.lang].shareTitle, text: text }).catch(console.error);
+                navigator.share({ title: t.shareTitle, text: text }).catch(console.error);
             } else {
-                navigator.clipboard.writeText(text).then(() => showToast("전체 기록이 복사되었습니다."));
+                navigator.clipboard.writeText(text).then(() => showToast(t.allHistoryCopied));
             }
         }
 
         function shareHistory(originalIndex) {
+            const t = i18n[state.lang];
             const h = state.history[originalIndex];
             const info = allCurrencies[h.code];
-            const memoText = h.memo ? `\n메모: ${h.memo}` : '';
-            const text = `[${i18n[state.lang].shareTitle}] ${h.date}\n${info.symbol} ${parseFloat(h.amount).toLocaleString()} ${info.nameKo}${memoText}`;
+            const countryName = state.lang === 'ko' ? info.nameKo : info.nameEn;
+            const memoText = h.memo ? `\n${t.memoLabel}: ${h.memo}` : '';
+            const text = `[${t.shareTitle}] ${h.date}\n${info.symbol} ${parseFloat(h.amount).toLocaleString()} ${countryName}${memoText}`;
             
             if (navigator.share) {
-                navigator.share({ title: '기록 공유', text: text }).catch(console.error);
+                navigator.share({ title: t.shareRecordTitle, text: text }).catch(console.error);
             } else {
-                navigator.clipboard.writeText(text).then(() => showToast("기록이 복사되었습니다."));
+                navigator.clipboard.writeText(text).then(() => showToast(t.historyCopied));
             }
         }
         
@@ -1720,12 +2244,12 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
                 renderHistoryList();
                 closeWithBack('customEditPopup');
             } else {
-                showToast("유효한 숫자를 입력해주세요.");
+                showToast(i18n[state.lang].invalidNumber);
             }
         }
 
         function deleteHistory(index) {
-            if(confirm("삭제하시겠습니까?")) {
+            if(confirm(i18n[state.lang].confirmDelete)) {
                 state.history.splice(index, 1);
                 saveState();
                 renderHistoryList();
@@ -1733,14 +2257,15 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
         }
         
         function deleteAllHistory() {
+            const t = i18n[state.lang];
             if (state.history.length === 0) {
-                return showToast("삭제할 기록이 없습니다.");
+                return showToast(t.noHistoryToDelete);
             }
-            if(confirm("모든 기록을 삭제하시겠습니까? (복구할 수 없습니다)")) {
+            if(confirm(t.confirmDeleteAll)) {
                 state.history = [];
                 saveState();
                 renderHistoryList();
-                showToast("전체 기록이 삭제되었습니다.");
+                showToast(t.allHistoryDeleted);
             }
         }
 
@@ -1772,7 +2297,7 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
             
             if (startY > 0 && listContainer.scrollTop === 0 && diff > 100) {
                 forceUpdateRates();
-                showToast("새로고침 중...");
+                showToast(i18n[state.lang].refreshing);
             }
             startY = 0;
             indicator.style.top = '-40px'; 
@@ -1835,19 +2360,377 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
             delBtn.addEventListener('mouseleave', clearDelTimer);
         }
 
+        // ==========================================================
+        // [추가] 환율 추세 모달 및 SVG 차트 로직
+        // ==========================================================
+        const TREND_PERIOD_DAYS = {
+            '7D': 7,
+            '30D': 30,
+            '90D': 90,
+            '1Y': 365,
+            '3Y': 1095,
+            '5Y': 1826
+        };
+
+        /**
+         * 환율 추세 모달을 열고 기준/대상 통화를 설정해 차트를 그린다.
+         * @param {string} [preferredCode] 특정 통화 행에서 직접 열 때 전달되는 통화 코드
+         */
+        function openTrendModal(preferredCode) {
+            if (preferredCode) {
+                const pair = resolveExchangePair(preferredCode);
+                if (pair) {
+                    trendState.baseCode = pair.base;
+                    trendState.quoteCode = pair.quote;
+                } else {
+                    trendState.baseCode = preferredCode;
+                    trendState.quoteCode = preferredCode === 'KRW' ? 'USD' : 'KRW';
+                }
+            } else {
+                // 상단 [추세] 버튼으로 연 경우 활성 통화 기준으로 가장 자연스러운 쌍 선택
+                if (state.activeCode !== 'KRW') {
+                    trendState.baseCode = state.activeCode;
+                    trendState.quoteCode = state.codes.includes('KRW') ? 'KRW' : (state.codes.find(c => c !== state.activeCode) || 'KRW');
+                } else {
+                    const firstForeign = state.codes.find(c => c !== 'KRW') || 'USD';
+                    trendState.baseCode = firstForeign;
+                    trendState.quoteCode = 'KRW';
+                }
+            }
+
+            if (!state.historyDays && !trendState.loading) {
+                fetchRatesHistory();
+            }
+
+            renderTrendModal();
+            openModal('trendModal');
+        }
+
+        /**
+         * 추세 모달 상단 통화 칩 클릭 시 대상 통화를 전환한다.
+         * @param {string} code 선택된 통화 코드
+         */
+        function selectTrendCurrency(code) {
+            if (code === trendState.quoteCode) {
+                // 비교 대상과 같아지면 기존 기준과 맞교환
+                trendState.quoteCode = trendState.baseCode;
+                trendState.baseCode = code;
+            } else {
+                trendState.baseCode = code;
+            }
+            if (trendState.baseCode === trendState.quoteCode) {
+                trendState.quoteCode = trendState.baseCode === 'KRW' ? 'USD' : 'KRW';
+            }
+            renderTrendModal();
+        }
+
+        /**
+         * 추세 모달의 기준 통화와 대상 통화 방향을 맞바꾼다.
+         */
+        function swapTrendPair() {
+            const prevBase = trendState.baseCode;
+            trendState.baseCode = trendState.quoteCode;
+            trendState.quoteCode = prevBase;
+            renderTrendModal();
+        }
+
+        /**
+         * 추세 조회 기간 탭을 변경하고 차트를 다시 그린다.
+         * @param {string} period '7D' | '30D' | '90D' | '1Y' | '3Y' | '5Y'
+         */
+        function setTrendPeriod(period) {
+            if (!TREND_PERIOD_DAYS[period]) return;
+            trendState.period = period;
+            renderTrendModal();
+        }
+
+        /**
+         * 날짜 문자열(YYYY-MM-DD)에서 지정 일수만큼 이전 날짜 문자열을 계산한다.
+         * @param {string} dateStr 기준 날짜 (YYYY-MM-DD)
+         * @param {number} days 뺄 일수
+         * @returns {string}
+         */
+        function subtractDays(dateStr, days) {
+            const parts = dateStr.split('-').map(Number);
+            const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+            dt.setUTCDate(dt.getUTCDate() - days);
+            return dt.toISOString().slice(0, 10);
+        }
+
+        /**
+         * 차트 포인트 수가 너무 많을 때 성능을 위해 시작/끝을 유지하며 균등 샘플링한다.
+         * @param {Array<{date: string, value: number}>} points 원본 포인트 배열
+         * @param {number} maxPoints 최대 허용 포인트 수
+         * @returns {Array<{date: string, value: number}>}
+         */
+        function downsamplePoints(points, maxPoints) {
+            if (points.length <= maxPoints) return points;
+            const sampled = [];
+            const step = (points.length - 1) / (maxPoints - 1);
+            for (let i = 0; i < maxPoints; i++) {
+                sampled.push(points[Math.round(i * step)]);
+            }
+            return sampled;
+        }
+
+        /**
+         * 추세 모달 전체(통화 칩, 기간 탭, 통계 카드, SVG 차트)를 렌더링한다.
+         */
+        function renderTrendModal() {
+            const t = i18n[state.lang];
+            const baseInfo = allCurrencies[trendState.baseCode];
+            const quoteInfo = allCurrencies[trendState.quoteCode];
+            if (!baseInfo || !quoteInfo) return;
+
+            // 통화 칩 렌더링 (내 목록 + 현재 선택 통화 보장)
+            const chipsEl = document.getElementById('trendCurrencyChips');
+            const chipCodes = [...state.codes];
+            if (!chipCodes.includes(trendState.baseCode)) chipCodes.push(trendState.baseCode);
+            chipsEl.innerHTML = '';
+            chipCodes.forEach(code => {
+                const info = allCurrencies[code];
+                if (!info) return;
+                const btn = document.createElement('button');
+                btn.className = `trend-chip ${code === trendState.baseCode ? 'active' : ''}`;
+                btn.onclick = () => selectTrendCurrency(code);
+                const name = state.lang === 'ko' ? info.nameKo : info.nameEn;
+                btn.innerHTML = `<span class="fi fi-${info.flag}" style="border-radius:2px;"></span><span>${code} ${name}</span>`;
+                chipsEl.appendChild(btn);
+            });
+
+            // 기간 탭 활성화 상태 업데이트
+            document.querySelectorAll('#trendPeriodTabs .trend-period-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.period === trendState.period);
+            });
+
+            const unit = baseInfo.displayUnit || 1;
+            const unitNameBase = state.lang === 'ko' ? baseInfo.unitKo : baseInfo.unitEn;
+            const unitNameQuote = state.lang === 'ko' ? quoteInfo.unitKo : quoteInfo.unitEn;
+            document.getElementById('trendPairLabel').innerText =
+                `${unit.toLocaleString()} ${unitNameBase} (${trendState.baseCode}) → ${unitNameQuote} (${trendState.quoteCode})`;
+
+            const chartBox = document.getElementById('trendChartContainer');
+            const noticeEl = document.getElementById('trendNotice');
+            const diffEl = document.getElementById('trendPeriodDiff');
+            const currentEl = document.getElementById('trendCurrentRate');
+
+            if (!state.historyDays || state.historyDates.length === 0) {
+                currentEl.innerText = '--';
+                diffEl.innerText = '';
+                diffEl.className = 'trend-period-diff flat';
+                noticeEl.innerText = '';
+                document.getElementById('trendHoverDate').innerText = trendState.loading ? t.trendLoading : t.trendNoData;
+                document.getElementById('trendHoverVal').innerText = '';
+                chartBox.innerHTML = `<div style="height:175px; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); font-size:13px;">${trendState.loading ? t.trendLoading : t.trendNoData}</div>`;
+                ['trendStatHigh', 'trendStatLow', 'trendStatAvg'].forEach(id => { document.getElementById(id).innerText = '--'; });
+                ['trendStatHighDate', 'trendStatLowDate', 'trendStatPoints'].forEach(id => { document.getElementById(id).innerText = ''; });
+                return;
+            }
+
+            const latestDate = state.historyDates[state.historyDates.length - 1];
+            const daysCount = TREND_PERIOD_DAYS[trendState.period] || 30;
+            const cutoffStr = subtractDays(latestDate, daysCount);
+
+            const points = [];
+            for (const d of state.historyDates) {
+                if (d < cutoffStr) continue;
+                const val = computePairRate(state.historyDays[d], trendState.baseCode, trendState.quoteCode);
+                if (val !== null) {
+                    points.push({ date: d, value: val });
+                }
+            }
+
+            if (points.length === 0) {
+                currentEl.innerText = '--';
+                diffEl.innerText = '';
+                noticeEl.innerText = '';
+                chartBox.innerHTML = `<div style="height:175px; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); font-size:13px;">${t.trendNoData}</div>`;
+                return;
+            }
+
+            // 통계 계산 (원본 전체 포인트 기준)
+            const firstPt = points[0];
+            const lastPt = points[points.length - 1];
+            let highPt = firstPt;
+            let lowPt = firstPt;
+            let sum = 0;
+            for (const pt of points) {
+                if (pt.value > highPt.value) highPt = pt;
+                if (pt.value < lowPt.value) lowPt = pt;
+                sum += pt.value;
+            }
+            const avgVal = sum / points.length;
+            const diffVal = lastPt.value - firstPt.value;
+            const diffPct = firstPt.value !== 0 ? (diffVal / firstPt.value) * 100 : 0;
+
+            currentEl.innerText = `${formatTrendNumber(lastPt.value)} ${unitNameQuote}`;
+            if (Math.abs(diffPct) < 0.01) {
+                diffEl.className = 'trend-period-diff flat';
+                diffEl.innerText = '0.00%';
+            } else if (diffVal > 0) {
+                diffEl.className = 'trend-period-diff up';
+                diffEl.innerText = `▲ +${formatTrendNumber(diffVal)} (+${diffPct.toFixed(2)}%)`;
+            } else {
+                diffEl.className = 'trend-period-diff down';
+                diffEl.innerText = `▼ ${formatTrendNumber(diffVal)} (${diffPct.toFixed(2)}%)`;
+            }
+
+            // 요약 카드 채우기
+            document.getElementById('trendStatHigh').innerText = formatTrendNumber(highPt.value);
+            document.getElementById('trendStatHighDate').innerText = highPt.date;
+            document.getElementById('trendStatLow').innerText = formatTrendNumber(lowPt.value);
+            document.getElementById('trendStatLowDate').innerText = lowPt.date;
+            document.getElementById('trendStatAvg').innerText = formatTrendNumber(avgVal);
+            document.getElementById('trendStatPoints').innerText = `${points.length} ${t.trendPointsUnit}`;
+
+            // 요청 기간 시작일보다 실제 데이터 시작일이 7일 이상 늦으면 안내 표시
+            const expectedLimit = subtractDays(cutoffStr, -7);
+            if (firstPt.date > expectedLimit) {
+                noticeEl.innerText = state.lang === 'ko'
+                    ? `* ${firstPt.date}${t.trendFromDate}`
+                    : `* ${t.trendFromDate}${firstPt.date}`;
+            } else {
+                noticeEl.innerText = '';
+            }
+
+            const chartPoints = downsamplePoints(points, 160);
+            trendState.points = chartPoints;
+            renderTrendSvgChart(chartPoints, unitNameQuote, diffVal);
+        }
+
+        /**
+         * 순수 SVG로 환율 꺾은선 차트를 그리고 터치·마우스 인터랙션을 연결한다.
+         * @param {Array<{date: string, value: number}>} points 차트에 표시할 포인트 목록
+         * @param {string} unitNameQuote 단위 문자열
+         * @param {number} diffVal 기간 내 등락 방향
+         */
+        function renderTrendSvgChart(points, unitNameQuote, diffVal) {
+            const container = document.getElementById('trendChartContainer');
+            const hoverDateEl = document.getElementById('trendHoverDate');
+            const hoverValEl = document.getElementById('trendHoverVal');
+            const t = i18n[state.lang];
+
+            const W = 360;
+            const H = 175;
+            const padL = 6;
+            const padR = 6;
+            const padT = 14;
+            const padB = 22;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            let minVal = points[0].value;
+            let maxVal = points[0].value;
+            for (const p of points) {
+                if (p.value < minVal) minVal = p.value;
+                if (p.value > maxVal) maxVal = p.value;
+            }
+            const range = (maxVal - minVal) || (maxVal * 0.01) || 1;
+            const yMin = minVal - range * 0.08;
+            const yMax = maxVal + range * 0.08;
+            const ySpan = yMax - yMin;
+
+            const coords = points.map((p, idx) => {
+                const x = points.length === 1 ? padL + plotW / 2 : padL + (idx / (points.length - 1)) * plotW;
+                const y = padT + (1 - (p.value - yMin) / ySpan) * plotH;
+                return { x, y, date: p.date, value: p.value };
+            });
+
+            const linePath = coords.map((c, idx) => `${idx === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+            const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${coords[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+            const strokeColor = Math.abs(diffVal) < 1e-9 ? '#3F51B5' : (diffVal > 0 ? '#E53935' : '#1976D2');
+            const gradId = 'trendGradFill';
+
+            const midY = padT + plotH / 2;
+            const botY = padT + plotH;
+            const midCoord = coords[Math.floor(coords.length / 2)];
+            const lastCoord = coords[coords.length - 1];
+
+            // 기본 호버 바에는 최신 날짜와 환율 표시
+            hoverDateEl.innerText = lastCoord.date;
+            hoverValEl.innerText = `${formatTrendNumber(lastCoord.value)} ${unitNameQuote}`;
+
+            const formatAxisDate = (d) => (trendState.period === '3Y' || trendState.period === '5Y' || trendState.period === '1Y')
+                ? d.slice(2, 7).replace('-', '.')
+                : d.slice(5).replace('-', '.');
+
+            container.innerHTML = `
+                <svg class="trend-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="${t.trendTitle}">
+                    <defs>
+                        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.28"/>
+                            <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"/>
+                        </linearGradient>
+                    </defs>
+                    <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--divider)" stroke-dasharray="3 3" stroke-width="1"/>
+                    <line x1="${padL}" y1="${midY.toFixed(1)}" x2="${W - padR}" y2="${midY.toFixed(1)}" stroke="var(--divider)" stroke-dasharray="3 3" stroke-width="1"/>
+                    <line x1="${padL}" y1="${botY}" x2="${W - padR}" y2="${botY}" stroke="var(--divider)" stroke-width="1"/>
+
+                    <path d="${areaPath}" fill="url(#${gradId})"/>
+                    <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+
+                    <line id="trendGuideLine" x1="${lastCoord.x.toFixed(1)}" y1="${padT}" x2="${lastCoord.x.toFixed(1)}" y2="${botY}" stroke="var(--text-secondary)" stroke-dasharray="2 2" stroke-width="1" opacity="0.6"/>
+                    <circle id="trendGuideDot" cx="${lastCoord.x.toFixed(1)}" cy="${lastCoord.y.toFixed(1)}" r="4.5" fill="${strokeColor}" stroke="#fff" stroke-width="1.5"/>
+
+                    <text x="${padL + 2}" y="${padT + 10}" font-size="10" fill="var(--text-secondary)">${formatTrendNumber(maxVal)}</text>
+                    <text x="${padL + 2}" y="${botY - 4}" font-size="10" fill="var(--text-secondary)">${formatTrendNumber(minVal)}</text>
+
+                    <text x="${padL}" y="${H - 5}" font-size="10" fill="var(--text-secondary)" text-anchor="start">${formatAxisDate(coords[0].date)}</text>
+                    <text x="${(W / 2).toFixed(1)}" y="${H - 5}" font-size="10" fill="var(--text-secondary)" text-anchor="middle">${formatAxisDate(midCoord.date)}</text>
+                    <text x="${W - padR}" y="${H - 5}" font-size="10" fill="var(--text-secondary)" text-anchor="end">${formatAxisDate(lastCoord.date)}</text>
+                </svg>
+            `;
+
+            const svgEl = container.querySelector('svg');
+            const guideLine = container.querySelector('#trendGuideLine');
+            const guideDot = container.querySelector('#trendGuideDot');
+
+            const updateScrub = (clientX) => {
+                const rect = svgEl.getBoundingClientRect();
+                if (!rect.width) return;
+                const relX = ((clientX - rect.left) / rect.width) * W;
+                const clampedX = Math.max(padL, Math.min(W - padR, relX));
+                const ratio = (clampedX - padL) / plotW;
+                const idx = Math.max(0, Math.min(coords.length - 1, Math.round(ratio * (coords.length - 1))));
+                const pt = coords[idx];
+                guideLine.setAttribute('x1', pt.x.toFixed(1));
+                guideLine.setAttribute('x2', pt.x.toFixed(1));
+                guideDot.setAttribute('cx', pt.x.toFixed(1));
+                guideDot.setAttribute('cy', pt.y.toFixed(1));
+                hoverDateEl.innerText = pt.date;
+                hoverValEl.innerText = `${formatTrendNumber(pt.value)} ${unitNameQuote}`;
+            };
+
+            svgEl.addEventListener('pointerdown', (e) => updateScrub(e.clientX));
+            svgEl.addEventListener('pointermove', (e) => updateScrub(e.clientX));
+            svgEl.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches[0]) {
+                    updateScrub(e.touches[0].clientX);
+                }
+            }, { passive: true });
+        }
+
         window.onload = async () => {
 
             loadState();
             await fetchRates();
             calculate();
+            fetchRatesHistory(); // 추세 이력은 초기 계산 화면을 막지 않도록 비동기로 로드
 
              new Sortable(document.getElementById('currencyListContainer'), {
                 animation: 150, 
+                handle: '.country-info', // 국가명 영역에서만 드래그 순서 이동 허용 (금액 복사 제스처와 분리)
                 delay: 200, 
                 delayOnTouchOnly: true, 
+                touchStartThreshold: 5, // 미세한 터치·클릭 흔들림이 드래그로 오인되지 않도록 임계값 설정
                 ghostClass: 'sortable-ghost',
                 draggable: ".list-item", 
+                onStart: function () {
+                    isDraggingCurrency = true;
+                },
                 onEnd: function (evt) {
+                    setTimeout(() => { isDraggingCurrency = false; }, 50);
                     // [Fix] Refresh indicator takes up index 0, so subtract 1 for actual data index
                     const oldIdx = evt.oldIndex - 1;
                     const newIdx = evt.newIndex - 1;
@@ -1868,11 +2751,14 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
                 App.addListener('backButton', ({ canGoBack }) => {
                     const activeModal = document.querySelector('.modal-overlay.active');
                     
-                    // 1. 팝업이 열려있으면 팝업 닫기 (최우선)
-                    const editModal = document.getElementById('customEditPopup');
-                    if(editModal && editModal.classList.contains('active')){
-                        closeWithBack('customEditPopup');
-                        return;
+                    // 1. 팝업(금액 수정, 메모 작성)이 열려있으면 팝업 닫기 (최우선)
+                    const popupIds = ['customEditPopup', 'memoEditPopup'];
+                    for (const popupId of popupIds) {
+                        const popupEl = document.getElementById(popupId);
+                        if (popupEl && popupEl.classList.contains('active')) {
+                            closeWithBack(popupId);
+                            return;
+                        }
                     }
 
                     // 2. 모달이 열려있으면 모달 닫기
@@ -1887,7 +2773,7 @@ let isDelLongPressed = false; // [추가] 꾹 누르기 상태 체크
                         App.exitApp(); // 진짜 종료
                     } else {
                         lastBackPressTime = now;
-                        showToast("'뒤로' 버튼을 한번 더 누르면 종료됩니다.");
+                        showToast(i18n[state.lang].pressBackAgain);
                     }
                 });
             }

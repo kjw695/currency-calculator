@@ -28,8 +28,8 @@ jobs:
           git config --global user.name 'Currency Bot'
           git config --global user.email 'bot@noreply.github.com'
           
-          # [수정] www 안에 있는 파일을 커밋하도록 지정
-          git add www/assets/rates.json
+          # [수정] www 안에 있는 환율 및 추세 이력 파일을 커밋하도록 지정
+          git add www/assets/rates.json www/assets/rates_history.json
           
           # 변경사항 없으면 에러 무시
           git commit -m "🤖 Auto-update: Exchange rates" || echo "No changes to commit"
