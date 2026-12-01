@@ -925,6 +925,16 @@
                         <button class="lang-btn" id="btnLangEn" onclick="setLanguage('en')">English</button>
                     </div>
                 </div>
+                <div class="settings-item">
+                    <div style="display:flex; align-items:center;">
+                        <i class="fas fa-mobile-screen-button" style="margin-right:10px; color:var(--text-secondary);"></i>
+                        <span id="txtVibration">키패드 진동</span>
+                    </div>
+                    <div class="lang-toggle">
+                        <button class="lang-btn" id="btnVibOn" onclick="setVibration(true)">켜기</button>
+                        <button class="lang-btn" id="btnVibOff" onclick="setVibration(false)">끄기</button>
+                    </div>
+                </div>
                 <div class="settings-item" onclick="openExchangeModal()">
                     <div style="display:flex; align-items:center;">
                         <i class="fas fa-wallet" style="margin-right:10px; color:var(--text-secondary);"></i>
@@ -1132,6 +1142,7 @@
         const i18n = {
             ko: {
                 title: '워니계산기', settings: '설정', language: '언어', editList: '통화 목록 편집',
+                vibrationLabel: '키패드 진동', vibOn: '켜기', vibOff: '끄기',
                 darkMode: '다크 모드', editQuick: '빠른 금액 편집', quickDesc: '현재 선택된 통화의 빠른 금액을 수정합니다.',
                 addRemove: '목록 편집', search: '검색 (국가명, 코드)', historyTitle: '기록',
                 update: '업데이트 완료', updateBtnTitle: '업데이트', updating: '업데이트 중...', refreshing: '새로고침 중...',
@@ -1194,6 +1205,7 @@
             },
             en: {
                 title: 'Woney Calculator', settings: 'Settings', language: 'Language', editList: 'Edit Currency List',
+                vibrationLabel: 'Keypad Vibration', vibOn: 'On', vibOff: 'Off',
                 darkMode: 'Dark Mode', editQuick: 'Edit Quick Amounts', quickDesc: 'Edit quick amount buttons for the current currency.',
                 addRemove: 'Edit List', search: 'Search (Country, Code)', historyTitle: 'History',
                 update: 'Updated', updateBtnTitle: 'Update', updating: 'Updating...', refreshing: 'Refreshing...',
@@ -1328,6 +1340,7 @@
         const state = {
             theme: 'light',
             lang: 'ko',
+            vibration: true,
             codes: ['KRW', 'USD'], 
             favorites: ['KRW', 'USD', 'JPY', 'CNY', 'VND'], 
             activeCode: 'KRW',
@@ -1354,6 +1367,7 @@
         function loadState() {
             if(localStorage.getItem('calc_theme')) state.theme = localStorage.getItem('calc_theme');
             if(localStorage.getItem('calc_lang')) state.lang = localStorage.getItem('calc_lang');
+            if(localStorage.getItem('calc_vibration') !== null) state.vibration = localStorage.getItem('calc_vibration') !== 'false';
             if(localStorage.getItem('calc_codes')) state.codes = JSON.parse(localStorage.getItem('calc_codes'));
             if(localStorage.getItem('calc_favs')) state.favorites = JSON.parse(localStorage.getItem('calc_favs'));
             if(localStorage.getItem('calc_history')) state.history = JSON.parse(localStorage.getItem('calc_history'));
@@ -1380,6 +1394,7 @@
         function saveState() {
             localStorage.setItem('calc_theme', state.theme);
             localStorage.setItem('calc_lang', state.lang);
+            localStorage.setItem('calc_vibration', state.vibration ? 'true' : 'false');
             localStorage.setItem('calc_codes', JSON.stringify(state.codes));
             localStorage.setItem('calc_favs', JSON.stringify(state.favorites));
             localStorage.setItem('calc_history', JSON.stringify(state.history));
@@ -1840,7 +1855,7 @@
                     pressTimer = setTimeout(() => {
                         const textToCopy = state.amounts[code].replace(/,/g, '');
                         navigator.clipboard.writeText(textToCopy).then(() => {
-                            if(navigator.vibrate) navigator.vibrate(50);
+                            safeVibrate(50);
                             showToast(`${info.symbol}${textToCopy} ${i18n[state.lang].copied}`);
                             li.classList.add('copy-anim');
                             setTimeout(() => li.classList.remove('copy-anim'), 200);
@@ -1964,6 +1979,7 @@
          * @param {number} ms 진동 시간(ms)
          */
         function safeVibrate(ms) {
+            if (!state.vibration) return;
             if (!navigator.vibrate) return;
             if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
             try { navigator.vibrate(ms); } catch (e) {}
@@ -1992,7 +2008,7 @@
 
             state.amounts[active] = nextExpr;
             calculateWithExpression();
-            safeVibrate(10);
+            safeVibrate(18);
         }
 
         /**
@@ -2113,7 +2129,7 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             if (activeItem) activeItem.innerText = formatMoney(cur, active);
 
             calculateWithExpression();
-            safeVibrate(10);
+            safeVibrate(18);
         }
 
         /**
@@ -2734,6 +2750,9 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 appTitle: t.title,
                 txtSettings: t.settings,
                 txtLanguage: t.language,
+                txtVibration: t.vibrationLabel,
+                btnVibOn: t.vibOn,
+                btnVibOff: t.vibOff,
                 txtEditList: t.editList,
                 txtAddRemove: t.addRemove,
                 txtHistoryTitle: t.historyTitle,
@@ -2833,6 +2852,10 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             document.getElementById('btnLangEn').className = `lang-btn ${state.lang==='en'?'active':''}`;
             document.getElementById('btnThemeLight').className = `lang-btn ${state.theme==='light'?'active':''}`;
             document.getElementById('btnThemeDark').className = `lang-btn ${state.theme==='dark'?'active':''}`;
+            const vibOnBtn = document.getElementById('btnVibOn');
+            const vibOffBtn = document.getElementById('btnVibOff');
+            if (vibOnBtn) vibOnBtn.className = `lang-btn ${state.vibration?'active':''}`;
+            if (vibOffBtn) vibOffBtn.className = `lang-btn ${!state.vibration?'active':''}`;
 
             // 기존 기준 시각 텍스트("기준" / "Standard")도 현재 언어로 갱신
             const lastUpdate = parseInt(localStorage.getItem('calc_last_ts') || '0');
@@ -2846,6 +2869,12 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
         }
 
         function setLanguage(l) { state.lang = l; saveState(); updateLangUI(); }
+        function setVibration(enabled) {
+            state.vibration = Boolean(enabled);
+            saveState();
+            updateLangUI();
+            if (state.vibration) safeVibrate(20);
+        }
        function setTheme(theme) {
             state.theme = theme;
             document.documentElement.setAttribute('data-theme', theme);
@@ -3673,7 +3702,7 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             if (activeItem) activeItem.innerText = formatMoney(cur, state.activeCode);
             calculateWithExpression();
             
-            safeVibrate(10); // 타격감(짧은 진동)
+            safeVibrate(18); // 타격감(짧은 진동)
         }
 
         function startDelTimer(e) {
