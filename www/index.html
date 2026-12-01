@@ -379,9 +379,13 @@
             display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto;
         }
         .wallet-summary-line {
-            padding: 7px 10px; border-radius: 8px; background: var(--primary-light); color: var(--primary-color);
-            font-size: 12px; font-weight: 700; text-align: center;
+            padding: 8px 10px; border-radius: 8px; background: var(--primary-light); color: var(--primary-color);
+            display: flex; align-items: center; justify-content: space-between; gap: 4px; text-align: center;
         }
+        .wallet-summary-col { flex: 1; min-width: 0; }
+        .wallet-summary-lbl { font-size: 10px; font-weight: 600; opacity: 0.85; margin-bottom: 2px; }
+        .wallet-summary-val { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wallet-summary-op { font-size: 13px; font-weight: 800; opacity: 0.7; flex-shrink: 0; padding-top: 10px; }
         .wallet-toggle-btn {
             border: 1px solid var(--divider); background: var(--white); color: var(--text-secondary);
             font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer;
@@ -459,17 +463,16 @@
         /* 상단(액션바 아래) 배너 광고 영역 */
         .ad-container {
             display: flex; 
-            height: 50px; width: 100%;
+            height: 56px; width: 100%;
             background-color: var(--background-color); 
             flex-shrink: 0;
             z-index: 9; 
             align-items: center; justify-content: center;
             color: var(--text-secondary); font-size: 12px;
-            border-bottom: 1px solid var(--divider);
         }
         .test-ad-box {
-            width: calc(100% - 24px); max-width: 320px; height: 40px;
-            border: 1px dashed var(--chip-border); border-radius: 8px;
+            width: 100%; height: 56px;
+            border-bottom: 1px dashed var(--chip-border);
             background-color: var(--keypad-bg);
             display: flex; align-items: center; justify-content: center; gap: 8px;
             font-size: 12px; font-weight: 600; color: var(--text-secondary);
@@ -1153,7 +1156,7 @@
                 percentResetDone: '기본 퍼센트 버튼으로 복원되었습니다.',
                 percentInvalidVal: '0보다 큰 퍼센트 숫자를 입력해주세요.', percentNewLabel: '항목',
                 percentLabelCard: '카드', percentLabelTax: '세금', percentLabelTip: '팁', percentLabelTaxFree: '면세',
-                testAdText: '테스트 광고 (320×50 배너 영역)',
+                testAdText: '테스트 광고 (배너 영역)',
                 removeAds: '광고 제거', removeAdsSoon: '광고 제거 기능을 준비 중입니다.',
                 appVersion: '앱 버전', contact: '문의하기', contactSubject: '워니계산기 문의', privacy: '개인정보 처리방침',
                 adPrivacyOptions: '광고 개인정보 설정',
@@ -1215,7 +1218,7 @@
                 percentResetDone: 'Restored default percent buttons.',
                 percentInvalidVal: 'Enter a valid percentage greater than 0.', percentNewLabel: 'Item',
                 percentLabelCard: 'Fee', percentLabelTax: 'Tax', percentLabelTip: 'Tip', percentLabelTaxFree: 'TaxFree',
-                testAdText: 'Test Ad (320×50 Banner Area)',
+                testAdText: 'Test Ad (Banner Area)',
                 removeAds: 'Remove Ads', removeAdsSoon: 'Ad removal is coming soon.',
                 appVersion: 'App Version', contact: 'Contact Us', contactSubject: 'Woney Calculator Inquiry', privacy: 'Privacy Policy',
                 adPrivacyOptions: 'Ad Privacy Settings',
@@ -3073,7 +3076,22 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 const usedStr = summary.spent.toLocaleString(undefined, { maximumFractionDigits: info.decimals });
                 const summaryLine = document.createElement('div');
                 summaryLine.className = 'wallet-summary-line';
-                summaryLine.textContent = `${t.exchangeSummaryTotal} ${info.symbol}${totalStr} - ${t.exchangeSummaryUsed} ${info.symbol}${usedStr} = ${t.exchangeSummaryLeft} ${info.symbol}${remStr}`;
+                summaryLine.innerHTML = `
+                    <div class="wallet-summary-col">
+                        <div class="wallet-summary-lbl">${t.exchangeSummaryTotal}</div>
+                        <div class="wallet-summary-val">${info.symbol}${totalStr}</div>
+                    </div>
+                    <div class="wallet-summary-op">-</div>
+                    <div class="wallet-summary-col">
+                        <div class="wallet-summary-lbl">${t.exchangeSummaryUsed}</div>
+                        <div class="wallet-summary-val">${info.symbol}${usedStr}</div>
+                    </div>
+                    <div class="wallet-summary-op">=</div>
+                    <div class="wallet-summary-col">
+                        <div class="wallet-summary-lbl">${t.exchangeSummaryLeft}</div>
+                        <div class="wallet-summary-val">${info.symbol}${remStr}</div>
+                    </div>
+                `;
                 entriesEl.appendChild(summaryLine);
 
                 summary.entries.slice().reverse().forEach(entry => {
