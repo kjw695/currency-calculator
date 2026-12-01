@@ -1616,7 +1616,7 @@
                     </div>
                     <div class="item-right" onclick="setActive('${code}')">
                         <span class="amount-text">${formatMoney(amountStr, code)}</span>
-                        <div class="rate-info-text">${isSelected ? formatExpressionPreview(amountStr) : `<div class="rate-info-row"><span class="rate-text-clickable" onclick="openCustomRatePopup('${code}'); event.stopPropagation();">${formatExchangeRate(code)}</span>${hasCustomRateForRow(code) ? `<span class="custom-rate-badge" onclick="openCustomRatePopup('${code}'); event.stopPropagation();">${i18n[state.lang].customRateBadge}</span>` : ''}${getDayChangeBadgeHtml(code)}</div>`}</div>
+                        <div class="rate-info-text">${isSelected ? formatExpressionPreview(amountStr) : `<div class="rate-info-row"><span class="rate-text-clickable" onclick="openCustomRatePopup('${code}'); event.stopPropagation();">${formatExchangeRate(code)}</span>${hasCustomRateForRow(code) ? `<span class="custom-rate-badge" onclick="openCustomRatePopup('${code}'); event.stopPropagation();">${i18n[state.lang].customRateBadge}</span>` : getDayChangeBadgeHtml(code)}</div>`}</div>
                     </div>
                 `;
                 
