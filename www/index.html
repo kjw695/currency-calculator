@@ -209,9 +209,14 @@
         .country-info {
             display: flex; flex-direction: column; justify-content: center;
             cursor: grab; user-select: none; -webkit-user-select: none;
+            touch-action: none;
             padding: 6px 4px; border-radius: 6px;
         }
         .country-info:active, .list-item.sortable-chosen .country-info { cursor: grabbing; }
+        .list-item.sortable-fallback {
+            opacity: 0.92 !important; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+            background-color: var(--white); z-index: 9999 !important;
+        }
 
         .country-name { 
     font-size: 15px; font-weight: 700; color: var(--text-primary); 
@@ -4224,14 +4229,22 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
 
              new Sortable(document.getElementById('currencyListContainer'), {
                 animation: 150, 
+                direction: 'vertical',
+                forceFallback: true, // Android WebView에서 위로 드래그 시 스크롤로 가로채지 않도록 JS 폴백 사용
+                fallbackOnBody: true,
+                fallbackTolerance: 4,
+                invertSwap: true,
+                swapThreshold: 0.65,
                 handle: '.country-info', // 국가명 영역에서만 드래그 순서 이동 허용 (금액 복사 제스처와 분리)
-                delay: 200, 
+                filter: '#refreshIndicator',
+                delay: 150, 
                 delayOnTouchOnly: true, 
-                touchStartThreshold: 5, // 미세한 터치·클릭 흔들림이 드래그로 오인되지 않도록 임계값 설정
+                touchStartThreshold: 8, // 미세한 터치·클릭 흔들림이 드래그로 오인되지 않도록 임계값 설정
                 ghostClass: 'sortable-ghost',
                 draggable: ".list-item", 
                 onStart: function () {
                     isDraggingCurrency = true;
+                    safeVibrate(20);
                 },
                 onEnd: function () {
                     setTimeout(() => { isDraggingCurrency = false; }, 50);
