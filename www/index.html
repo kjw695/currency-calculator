@@ -484,7 +484,7 @@
 
         /* 모달 공통 */
         .modal-overlay {
-            position: absolute; top: var(--ad-offset); left: 0; width: 100%; height: calc(100% - var(--ad-offset));
+            position: absolute; top: max(56px, var(--ad-offset)); left: 0; width: 100%; height: calc(100% - max(56px, var(--ad-offset)));
             background-color: rgba(0, 0, 0, 0.5); display: none; 
             justify-content: center; align-items: flex-end; z-index: 50;
             opacity: 0; transition: opacity 0.2s;
@@ -3613,16 +3613,21 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
         const indicator = document.getElementById('refreshIndicator');
 
         listContainer.addEventListener('touchstart', e => {
+            if (isDraggingCurrency || e.target.closest('.country-info')) {
+                startY = 0;
+                return;
+            }
             if (listContainer.scrollTop === 0) {
                 startY = e.touches[0].clientY;
             }
         }, {passive: true});
 
         listContainer.addEventListener('touchmove', e => {
+            if (isDraggingCurrency || startY <= 0) return;
             const y = e.touches[0].clientY;
             const diff = y - startY;
             
-            if (startY > 0 && listContainer.scrollTop === 0 && diff > 0) {
+            if (listContainer.scrollTop === 0 && diff > 0) {
                 if(diff > 60) {
                     indicator.style.top = '0px'; 
                 }
@@ -3630,10 +3635,15 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
         }, {passive: true});
 
         listContainer.addEventListener('touchend', e => {
+            if (isDraggingCurrency || startY <= 0) {
+                startY = 0;
+                indicator.style.top = '-40px';
+                return;
+            }
             const y = e.changedTouches[0].clientY;
             const diff = y - startY;
             
-            if (startY > 0 && listContainer.scrollTop === 0 && diff > 100) {
+            if (listContainer.scrollTop === 0 && diff > 100) {
                 forceUpdateRates();
                 showToast(i18n[state.lang].refreshing);
             }
@@ -4170,17 +4180,17 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 onStart: function () {
                     isDraggingCurrency = true;
                 },
-                onEnd: function (evt) {
+                onEnd: function () {
                     setTimeout(() => { isDraggingCurrency = false; }, 50);
-                    // [Fix] Refresh indicator takes up index 0, so subtract 1 for actual data index
-                    const oldIdx = evt.oldIndex - 1;
-                    const newIdx = evt.newIndex - 1;
+                    // #refreshIndicator 위치와 무관하게 실제 DOM 순서(.list-item data-code)로 저장
+                    const orderedCodes = Array.from(
+                        document.querySelectorAll('#currencyListContainer .list-item')
+                    ).map(el => el.getAttribute('data-code')).filter(Boolean);
 
-                    if (oldIdx < 0 || newIdx < 0) return;
-
-                    const item = state.codes.splice(oldIdx, 1)[0];
-                    state.codes.splice(newIdx, 0, item);
-                    saveState();
+                    if (orderedCodes.length === state.codes.length) {
+                        state.codes = orderedCodes;
+                        saveState();
+                    }
                     renderList();
                 },
             });
