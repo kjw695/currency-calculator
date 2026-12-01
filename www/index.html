@@ -368,12 +368,20 @@
             font-size: 12px; color: var(--text-secondary);
         }
         .wallet-apply-btn {
-            margin-left: auto; flex-shrink: 0;
+            flex-shrink: 0;
             border: 1px solid var(--primary-color); background: var(--primary-light); color: var(--primary-color);
             font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap;
         }
         .wallet-apply-btn.is-cancel {
             border-color: var(--delete-color); background: transparent; color: var(--delete-color);
+        }
+        .wallet-meta-actions {
+            display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto;
+        }
+        .wallet-toggle-btn {
+            border: 1px solid var(--divider); background: var(--white); color: var(--text-secondary);
+            font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
         }
         .wallet-entries {
             margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--divider);
@@ -3026,14 +3034,12 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 }
 
                 card.innerHTML = `
-                    <div class="wallet-card-top" onclick="toggleWalletEntries('${code}')">
+                    <div class="wallet-card-top">
                         <div>
                             <div class="wallet-currency-title">
                                 <span class="fi fi-${info.flag}" style="border-radius:3px;"></span>
                                 <span>${countryName} (${code})</span>
-                                <i class="fas fa-chevron-${isExpanded ? 'up' : 'down'}" style="font-size:11px; color:var(--text-secondary);"></i>
                             </div>
-                            <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">${t.exchangeDetailToggle} (${summary.entries.length})</div>
                         </div>
                         <div>
                             <div class="wallet-remaining" style="${summary.remaining < 0 ? 'color:var(--delete-color);' : ''}">${t.exchangeRemainingLabel} ${info.symbol}${remStr}</div>
@@ -3044,8 +3050,14 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                         <div class="wallet-progress-fill" style="width:${ratio}%; ${summary.remaining < 0 ? 'background:var(--delete-color);' : ''}"></div>
                     </div>
                     <div class="wallet-meta-row">
-                        <span>${metaLeftText}</span>
-                        ${applyBtnHtml}
+                        <span style="flex:1; min-width:0;">${metaLeftText}</span>
+                        <div class="wallet-meta-actions">
+                            ${applyBtnHtml}
+                            <button class="wallet-toggle-btn" onclick="toggleWalletEntries('${code}'); event.stopPropagation();" title="${t.exchangeDetailToggle}">
+                                <span>${summary.entries.length}</span>
+                                <i class="fas fa-chevron-${isExpanded ? 'up' : 'down'}" style="font-size:10px;"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="wallet-entries ${isExpanded ? 'open' : ''}"></div>
                 `;
