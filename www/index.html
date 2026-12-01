@@ -301,12 +301,12 @@
             font-size: 15px; text-align: right; font-weight: 700;
         }
 
-        /* 내 환율(커스텀 환율) 배지 및 클릭 영역 */
-        .rate-text-clickable { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* 내 환율(커스텀 환율) 배지 및 환율 텍스트 */
+        .rate-text-clickable { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .custom-rate-badge {
             font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
             background-color: var(--primary-light); color: var(--primary-color);
-            cursor: pointer; white-space: nowrap;
+            white-space: nowrap;
         }
         .custom-rate-sub {
             font-size: 12px; color: var(--text-secondary); text-align: center; margin-bottom: 12px;
@@ -365,11 +365,15 @@
         }
         .wallet-meta-row {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            font-size: 12px; color: var(--text-secondary); flex-wrap: wrap;
+            font-size: 12px; color: var(--text-secondary);
         }
         .wallet-apply-btn {
+            margin-left: auto; flex-shrink: 0;
             border: 1px solid var(--primary-color); background: var(--primary-light); color: var(--primary-color);
-            font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+            font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+        }
+        .wallet-apply-btn.is-cancel {
+            border-color: var(--delete-color); background: transparent; color: var(--delete-color);
         }
         .wallet-entries {
             margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--divider);
@@ -826,7 +830,7 @@
                         <span class="exchange-country-name" id="exchangeFromLabel">대한민국 KRW</span>
                     </button>
                     <div class="exchange-form-label" id="txtExchangePaidLabel" style="text-align:center;">낸 금액 (KRW)</div>
-                    <input type="text" id="exchangePaidInput" class="edit-popup-input" inputmode="decimal" oninput="onExchangeFieldInput('paid')" placeholder="예: 1,328,500" style="margin-bottom:0; font-size:15px; padding:10px 8px;">
+                    <input type="text" id="exchangePaidInput" class="edit-popup-input" inputmode="decimal" oninput="onExchangeFieldInput('paid')" placeholder="1,328,500" style="margin-bottom:0; font-size:15px; padding:10px 8px;">
                 </div>
                 <button type="button" class="exchange-swap-btn" style="margin-top:22px;" onclick="swapExchangePair()" title="전환"><i class="fas fa-arrow-right-arrow-left"></i></button>
                 <div style="flex:1; min-width:0;">
@@ -836,13 +840,13 @@
                         <span class="exchange-country-name" id="exchangeToLabel">미국 USD</span>
                     </button>
                     <div class="exchange-form-label" id="txtExchangeAmountLabel" style="text-align:center;">받은 금액 (USD)</div>
-                    <input type="text" id="exchangeAmountInput" class="edit-popup-input" inputmode="decimal" oninput="onExchangeFieldInput('amount')" placeholder="예: 1,000" style="margin-bottom:0; font-size:15px; padding:10px 8px;">
+                    <input type="text" id="exchangeAmountInput" class="edit-popup-input" inputmode="decimal" oninput="onExchangeFieldInput('amount')" placeholder="1,000" style="margin-bottom:0; font-size:15px; padding:10px 8px;">
                 </div>
             </div>
             <div class="exchange-form-label" id="txtExchangeRateLabel" style="text-align:center;">적용 환율 (1 달러 = 원)</div>
-            <input type="text" id="exchangeRateInput" class="edit-popup-input" inputmode="decimal" oninput="onExchangeFieldInput('rate')" placeholder="예: 1,328.5" style="margin-bottom:10px;">
+            <input type="text" id="exchangeRateInput" class="edit-popup-input" inputmode="decimal" oninput="onExchangeFieldInput('rate')" placeholder="1,328.5" style="margin-bottom:10px;">
             <div class="exchange-form-label" id="txtExchangeMemoLabel">메모 (선택)</div>
-            <input type="text" id="exchangeMemoInput" class="edit-popup-input" placeholder="예: 공항 환전, 트래블월렛" style="margin-bottom:14px;">
+            <input type="text" id="exchangeMemoInput" class="edit-popup-input" placeholder="공항 환전, 트래블월렛" style="margin-bottom:14px;">
             <div class="edit-popup-btns">
                 <button id="btnCancelExchangeAdd" class="edit-popup-btn btn-cancel-edit" onclick="closeWithBack('exchangeAddPopup')">취소</button>
                 <button id="btnSaveExchangeAdd" class="edit-popup-btn btn-save-edit" onclick="saveExchangeEntry()">저장</button>
@@ -1156,14 +1160,15 @@
                 exchangeCurrencyLabel: '낸 통화 → 받은 통화', exchangeAmountLabel: '받은 금액',
                 exchangePaidLabelPrefix: '낸 금액', exchangeAmountLabelPrefix: '받은 금액',
                 exchangeRateLabelPrefix: '적용 환율', exchangeMemoLabel: '메모 (선택)',
-                exchangePaidPlaceholder: '예: 1,328,500', exchangeAmountPlaceholder: '예: 1,000', exchangeRatePlaceholder: '예: 1,328.5',
+                exchangePaidPlaceholder: '1,328,500', exchangeAmountPlaceholder: '1,000', exchangeRatePlaceholder: '1,328.5',
                 exchangeTransferDeductLabel: '재환전 차감',
                 exchangeSameCurrency: '낸 통화와 받은 통화는 다르게 선택해주세요.',
                 pickerSelectFrom: '낸 통화 선택', pickerSelectTo: '받은 통화 선택', pickerCurrentBadge: '화면 표시 중',
-                exchangeMemoPlaceholder: '예: 공항 환전, 트래블월렛',
+                exchangeMemoPlaceholder: '공항 환전, 트래블월렛',
                 exchangeEmpty: '등록된 환전 내역이 없습니다.\n위 버튼으로 환전한 금액과 환율을 추가해 보세요.',
                 exchangeRemainingLabel: '남은 금액', exchangeAvgRateLabel: '평균 환율',
                 exchangeTotalPaidLabel: '총 환전 원화', exchangeApplyAvg: '내 환율 적용',
+                exchangeCancelAvg: '내 환율 해지', exchangeCanceledAvg: '내 환율을 해지했습니다.',
                 exchangeAppliedAvg: '평균 환율을 내 환율에 적용했습니다.',
                 exchangeDetailToggle: '환전 상세 내역', exchangeSaved: '환전 내역이 추가되었습니다.',
                 exchangeDeleted: '환전 내역이 삭제되었습니다.', exchangeConfirmDelete: '이 환전 내역을 삭제하시겠습니까?',
@@ -1216,14 +1221,15 @@
                 exchangeCurrencyLabel: 'From → To Currency', exchangeAmountLabel: 'Received Amount',
                 exchangePaidLabelPrefix: 'Paid Amount', exchangeAmountLabelPrefix: 'Received Amount',
                 exchangeRateLabelPrefix: 'Exchange Rate', exchangeMemoLabel: 'Memo (Optional)',
-                exchangePaidPlaceholder: 'e.g. 1,328,500', exchangeAmountPlaceholder: 'e.g. 1,000', exchangeRatePlaceholder: 'e.g. 1,328.5',
+                exchangePaidPlaceholder: '1,328,500', exchangeAmountPlaceholder: '1,000', exchangeRatePlaceholder: '1,328.5',
                 exchangeTransferDeductLabel: 'Re-exchanged',
                 exchangeSameCurrency: 'Please select two different currencies.',
                 pickerSelectFrom: 'Select Paid Currency', pickerSelectTo: 'Select Received Currency', pickerCurrentBadge: 'In List',
-                exchangeMemoPlaceholder: 'e.g. Airport, Travel Card',
+                exchangeMemoPlaceholder: 'Airport, Travel Card',
                 exchangeEmpty: 'No exchange records yet.\nTap above to add your exchanged amount and rate.',
                 exchangeRemainingLabel: 'Remaining', exchangeAvgRateLabel: 'Avg Rate',
-                exchangeTotalPaidLabel: 'Total KRW Paid', exchangeApplyAvg: 'Apply to Custom Rate',
+                exchangeTotalPaidLabel: 'Total KRW Paid', exchangeApplyAvg: 'Apply Custom Rate',
+                exchangeCancelAvg: 'Remove Custom Rate', exchangeCanceledAvg: 'Custom rate removed.',
                 exchangeAppliedAvg: 'Applied average rate to Custom Rate.',
                 exchangeDetailToggle: 'Exchange Details', exchangeSaved: 'Exchange record added.',
                 exchangeDeleted: 'Exchange record deleted.', exchangeConfirmDelete: 'Delete this exchange record?',
@@ -1807,7 +1813,7 @@
                     </div>
                     <div class="item-right" onclick="setActive('${code}')">
                         <span class="amount-text">${formatMoney(amountStr, code)}</span>
-                        <div class="rate-info-text">${isSelected ? formatExpressionPreview(amountStr) : `<div class="rate-info-row"><span class="rate-text-clickable" onclick="openCustomRatePopup('${code}'); event.stopPropagation();">${formatExchangeRate(code)}</span>${hasCustomRateForRow(code) ? `<span class="custom-rate-badge" onclick="openCustomRatePopup('${code}'); event.stopPropagation();">${i18n[state.lang].customRateBadge}</span>` : getDayChangeBadgeHtml(code)}</div>`}</div>
+                        <div class="rate-info-text">${isSelected ? formatExpressionPreview(amountStr) : `<div class="rate-info-row"><span class="rate-text-clickable">${formatExchangeRate(code)}</span>${hasCustomRateForRow(code) ? `<span class="custom-rate-badge">${i18n[state.lang].customRateBadge}</span>` : getDayChangeBadgeHtml(code)}</div>`}</div>
                     </div>
                 `;
                 
@@ -3011,9 +3017,13 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                     const trStr = summary.spentInTransfer.toLocaleString(undefined, { maximumFractionDigits: info.decimals });
                     metaLeftText += ` · ${t.exchangeTransferDeductLabel} -${info.symbol}${trStr}`;
                 }
-                const applyBtnHtml = (summary.sameFromSource && summary.primaryFromCode === 'KRW' && summary.avgUnitRate > 0)
-                    ? `<button class="wallet-apply-btn" onclick="applyWalletAvgRate('${code}'); event.stopPropagation();">${t.exchangeApplyAvg}</button>`
-                    : '';
+                const isCustomApplied = Boolean(state.customRates[code]);
+                let applyBtnHtml = '';
+                if (summary.sameFromSource && summary.primaryFromCode === 'KRW' && summary.avgUnitRate > 0) {
+                    applyBtnHtml = isCustomApplied
+                        ? `<button class="wallet-apply-btn is-cancel" onclick="resetWalletCustomRate('${code}'); event.stopPropagation();">${t.exchangeCancelAvg}</button>`
+                        : `<button class="wallet-apply-btn" onclick="applyWalletAvgRate('${code}'); event.stopPropagation();">${t.exchangeApplyAvg}</button>`;
+                }
 
                 card.innerHTML = `
                     <div class="wallet-card-top" onclick="toggleWalletEntries('${code}')">
@@ -3088,14 +3098,24 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             renderExchangeList();
         }
 
-        function applyWalletAvgRate(code) {
+        function applyWalletAvgRate(code, silent = false) {
             const summary = getWalletSummary(code);
             if (!summary.avgUnitRate || summary.avgUnitRate <= 0) return;
             state.customRates[code] = 1 / summary.avgUnitRate;
             saveState();
             renderList();
             calculateWithExpression();
-            showToast(i18n[state.lang].exchangeAppliedAvg);
+            renderExchangeList();
+            if (!silent) showToast(i18n[state.lang].exchangeAppliedAvg);
+        }
+
+        function resetWalletCustomRate(code) {
+            delete state.customRates[code];
+            saveState();
+            renderList();
+            calculateWithExpression();
+            renderExchangeList();
+            showToast(i18n[state.lang].exchangeCanceledAvg);
         }
 
         const exchangeFormState = {
@@ -3278,9 +3298,12 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 unitRate: displayRate / info.displayUnit,
                 memo
             });
-            expandedWalletCodes[code] = true;
             saveState();
-            renderExchangeList();
+            if (fromCode === 'KRW') {
+                applyWalletAvgRate(code, true);
+            } else {
+                renderExchangeList();
+            }
             closeWithBack('exchangeAddPopup');
             showToast(t.exchangeSaved);
         }
@@ -3288,8 +3311,19 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
         function deleteExchangeEntry(entryId) {
             const t = i18n[state.lang];
             if (!confirm(t.exchangeConfirmDelete)) return;
+            const deleted = state.exchanges.find(ex => ex.id === entryId);
             state.exchanges = state.exchanges.filter(ex => ex.id !== entryId);
+            if (deleted) {
+                const summary = getWalletSummary(deleted.code);
+                if (summary.entries.length === 0 || !(summary.sameFromSource && summary.primaryFromCode === 'KRW')) {
+                    delete state.customRates[deleted.code];
+                } else if (state.customRates[deleted.code] && summary.avgUnitRate > 0) {
+                    state.customRates[deleted.code] = 1 / summary.avgUnitRate;
+                }
+            }
             saveState();
+            renderList();
+            calculateWithExpression();
             renderExchangeList();
             showToast(t.exchangeDeleted);
         }
