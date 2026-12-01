@@ -182,29 +182,29 @@
         }
 
         .item-left {
-            display: flex; align-items: center; padding-left: 8px;
-            width: 160px; 
+            display: flex; align-items: center; padding-left: 6px;
+            width: 144px; 
             flex-shrink: 0; pointer-events: none; 
         }
         .item-left > .pin-btn, .item-left > .flag-wrapper, .item-left > .country-info { pointer-events: auto; }
 
         .pin-btn {
-            padding: 10px 6px; color: var(--pin-color); cursor: pointer; font-size: 16px;
+            padding: 10px 4px; color: var(--pin-color); cursor: pointer; font-size: 15px;
             transition: color 0.2s, transform 0.2s;
         }
         .pin-btn.active { color: var(--pin-active); transform: scale(1.1); }
 
         .flag-wrapper {
-            cursor: pointer; padding: 4px; border-radius: 4px;
-            transition: background-color 0.2s; margin-right: 8px;
+            cursor: pointer; padding: 2px; border-radius: 4px;
+            transition: background-color 0.2s; margin-right: 4px;
         }
         .flag-wrapper:active { background-color: var(--divider); }
         
         .flag-icon {
-            width: 44px; height: 30px; border-radius: 6px; 
+            width: 38px; height: 26px; border-radius: 5px; 
             box-shadow: 0 1px 2px rgba(0,0,0,0.2);
             display: flex; justify-content: center; align-items: center; 
-            font-size: 30px; background-color: transparent;
+            font-size: 26px; background-color: transparent;
         }
         .country-info {
             display: flex; flex-direction: column; justify-content: center;
@@ -226,7 +226,7 @@
         .item-right {
             flex: 1; display: flex; flex-direction: column; 
             align-items: flex-end; justify-content: center;
-            padding-right: 16px; cursor: pointer; margin-bottom: 0;
+            padding-right: 14px; cursor: pointer; margin-bottom: 0;
             min-width: 0;
             height: 100%;
         }
@@ -235,7 +235,7 @@
             text-align: right; white-space: nowrap; margin-bottom: 4px; letter-spacing: -0.5px;
             width: 100%; overflow: hidden; text-overflow: ellipsis; 
         }
-        .rate-info-text { font-size: 13px; color: var(--text-secondary); font-weight: 500; text-align: right; min-height: 18px; }
+        .rate-info-text { width: 100%; font-size: 12px; color: var(--text-secondary); font-weight: 500; text-align: right; min-height: 18px; }
         .list-item.selected .amount-text { color: var(--selected-text-color); }
         .list-item.selected .rate-info-text { color: var(--selected-text-color); opacity: 0.8; }
 
@@ -302,7 +302,7 @@
         }
 
         /* 내 환율(커스텀 환율) 배지 및 클릭 영역 */
-        .rate-text-clickable { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+        .rate-text-clickable { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .custom-rate-badge {
             font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
             background-color: var(--primary-light); color: var(--primary-color);
@@ -535,7 +535,7 @@
 
         /* [추가] 전일 대비 등락 배지 및 환율 추세 모달 스타일 */
         .rate-info-row {
-            display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+            display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex-wrap: nowrap; min-width: 0;
         }
         .rate-change-badge {
             font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
