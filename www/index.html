@@ -818,23 +818,28 @@
     <div id="exchangeAddPopup" class="edit-popup-overlay">
         <div class="edit-popup-box">
             <div class="edit-popup-title" id="txtExchangeAddTitle">환전 내역 추가</div>
-            <div class="exchange-form-label" id="txtExchangeCurrencyLabel">낸 통화 → 받은 통화</div>
-            <div class="exchange-pair-row">
-                <button type="button" class="exchange-country-btn" id="btnExchangeFromCountry" onclick="openExchangeCountryPicker('from')">
-                    <span class="fi fi-kr" id="exchangeFromFlag" style="border-radius:2px; flex-shrink:0;"></span>
-                    <span class="exchange-country-name" id="exchangeFromLabel">대한민국 KRW</span>
-                </button>
-                <button type="button" class="exchange-swap-btn" onclick="swapExchangePair()" title="전환"><i class="fas fa-arrow-right-arrow-left"></i></button>
-                <button type="button" class="exchange-country-btn" id="btnExchangeToCountry" onclick="openExchangeCountryPicker('to')">
-                    <span class="fi fi-us" id="exchangeToFlag" style="border-radius:2px; flex-shrink:0;"></span>
-                    <span class="exchange-country-name" id="exchangeToLabel">미국 USD</span>
-                </button>
+            <div class="exchange-pair-row" style="align-items:flex-start;">
+                <div style="flex:1; min-width:0;">
+                    <div class="exchange-form-label" id="txtExchangeFromHeader" style="text-align:center;">낸 통화</div>
+                    <button type="button" class="exchange-country-btn" style="width:100%; margin-bottom:8px;" id="btnExchangeFromCountry" onclick="openExchangeCountryPicker('from')">
+                        <span class="fi fi-kr" id="exchangeFromFlag" style="border-radius:2px; flex-shrink:0;"></span>
+                        <span class="exchange-country-name" id="exchangeFromLabel">대한민국 KRW</span>
+                    </button>
+                    <div class="exchange-form-label" id="txtExchangePaidLabel" style="text-align:center;">낸 금액 (KRW)</div>
+                    <input type="text" id="exchangePaidInput" class="edit-popup-input" inputmode="decimal" oninput="onExchangeFieldInput('paid')" placeholder="예: 1,328,500" style="margin-bottom:0; font-size:15px; padding:10px 8px;">
+                </div>
+                <button type="button" class="exchange-swap-btn" style="margin-top:22px;" onclick="swapExchangePair()" title="전환"><i class="fas fa-arrow-right-arrow-left"></i></button>
+                <div style="flex:1; min-width:0;">
+                    <div class="exchange-form-label" id="txtExchangeToHeader" style="text-align:center;">받은 통화</div>
+                    <button type="button" class="exchange-country-btn" style="width:100%; margin-bottom:8px;" id="btnExchangeToCountry" onclick="openExchangeCountryPicker('to')">
+                        <span class="fi fi-us" id="exchangeToFlag" style="border-radius:2px; flex-shrink:0;"></span>
+                        <span class="exchange-country-name" id="exchangeToLabel">미국 USD</span>
+                    </button>
+                    <div class="exchange-form-label" id="txtExchangeAmountLabel" style="text-align:center;">받은 금액 (USD)</div>
+                    <input type="text" id="exchangeAmountInput" class="edit-popup-input" inputmode="decimal" oninput="onExchangeFieldInput('amount')" placeholder="예: 1,000" style="margin-bottom:0; font-size:15px; padding:10px 8px;">
+                </div>
             </div>
-            <div class="exchange-form-label" id="txtExchangePaidLabel">낸 금액 (KRW)</div>
-            <input type="text" id="exchangePaidInput" class="edit-popup-input" inputmode="decimal" oninput="onExchangeFieldInput('paid')" placeholder="예: 1,328,500" style="margin-bottom:10px;">
-            <div class="exchange-form-label" id="txtExchangeAmountLabel">받은 금액 (USD)</div>
-            <input type="text" id="exchangeAmountInput" class="edit-popup-input" inputmode="decimal" oninput="onExchangeFieldInput('amount')" placeholder="예: 1,000" style="margin-bottom:10px;">
-            <div class="exchange-form-label" id="txtExchangeRateLabel">적용 환율 (1 달러 = 원)</div>
+            <div class="exchange-form-label" id="txtExchangeRateLabel" style="text-align:center;">적용 환율 (1 달러 = 원)</div>
             <input type="text" id="exchangeRateInput" class="edit-popup-input" inputmode="decimal" oninput="onExchangeFieldInput('rate')" placeholder="예: 1,328.5" style="margin-bottom:10px;">
             <div class="exchange-form-label" id="txtExchangeMemoLabel">메모 (선택)</div>
             <input type="text" id="exchangeMemoInput" class="edit-popup-input" placeholder="예: 공항 환전, 트래블월렛" style="margin-bottom:14px;">
@@ -1147,6 +1152,7 @@
                 allHistoryDeleted: '전체 기록이 삭제되었습니다.', pressBackAgain: "'뒤로' 버튼을 한번 더 누르면 종료됩니다.",
                 historyTabCalc: '계산 기록', historyTabExchange: '내 환전', myExchange: '내 환전',
                 exchangeAddBtn: '+ 환전 내역 추가', exchangeAddTitle: '환전 내역 추가',
+                exchangeFromHeader: '낸 통화', exchangeToHeader: '받은 통화',
                 exchangeCurrencyLabel: '낸 통화 → 받은 통화', exchangeAmountLabel: '받은 금액',
                 exchangePaidLabelPrefix: '낸 금액', exchangeAmountLabelPrefix: '받은 금액',
                 exchangeRateLabelPrefix: '적용 환율', exchangeMemoLabel: '메모 (선택)',
@@ -1206,6 +1212,7 @@
                 allHistoryDeleted: 'All history deleted.', pressBackAgain: 'Press back again to exit.',
                 historyTabCalc: 'History', historyTabExchange: 'My Exchange', myExchange: 'My Exchange',
                 exchangeAddBtn: '+ Add Exchange', exchangeAddTitle: 'Add Exchange Record',
+                exchangeFromHeader: 'From', exchangeToHeader: 'To',
                 exchangeCurrencyLabel: 'From → To Currency', exchangeAmountLabel: 'Received Amount',
                 exchangePaidLabelPrefix: 'Paid Amount', exchangeAmountLabelPrefix: 'Received Amount',
                 exchangeRateLabelPrefix: 'Exchange Rate', exchangeMemoLabel: 'Memo (Optional)',
@@ -2754,6 +2761,8 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 tabBtnMyExchange: t.historyTabExchange,
                 btnOpenExchangeAdd: t.exchangeAddBtn,
                 txtExchangeAddTitle: t.exchangeAddTitle,
+                txtExchangeFromHeader: t.exchangeFromHeader,
+                txtExchangeToHeader: t.exchangeToHeader,
                 txtExchangeCurrencyLabel: t.exchangeCurrencyLabel,
                 txtExchangeAmountLabel: t.exchangeAmountLabel,
                 txtExchangeMemoLabel: t.exchangeMemoLabel,
