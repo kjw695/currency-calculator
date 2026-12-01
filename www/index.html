@@ -449,7 +449,7 @@
         }
         
         .modal-list { flex: 1; overflow-y: auto; overscroll-behavior-y: contain; }
-        .modal-spacer { height: 80px; width: 100%; flex-shrink: 0;}
+        .modal-spacer { height: env(safe-area-inset-bottom, 0px); width: 100%; flex-shrink: 0; }
 
         .settings-item {
             padding: 16px 20px; border-bottom: 1px solid var(--divider); font-size: 16px;
