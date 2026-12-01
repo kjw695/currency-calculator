@@ -318,6 +318,84 @@
         }
         .btn-reset-rate:active { background-color: rgba(229, 57, 53, 0.08); }
 
+        /* 기록 모달 탭 및 내 환전(외화 지갑) 스타일 */
+        .history-tabs {
+            display: flex; border-bottom: 1px solid var(--divider); background: var(--white); flex-shrink: 0;
+        }
+        .history-tab-btn {
+            flex: 1; padding: 12px 8px; border: none; background: transparent;
+            font-size: 14px; font-weight: 700; color: var(--text-secondary);
+            border-bottom: 2px solid transparent; cursor: pointer; transition: color 0.15s, border-color 0.15s;
+        }
+        .history-tab-btn.active {
+            color: var(--primary-color); border-bottom-color: var(--primary-color);
+        }
+        .exchange-panel {
+            flex: 1; display: none; flex-direction: column; overflow-y: auto; overscroll-behavior-y: contain;
+        }
+        .exchange-panel.active { display: flex; }
+        .exchange-add-bar {
+            padding: 12px 16px; border-bottom: 1px solid var(--divider); background: var(--white); flex-shrink: 0;
+        }
+        .btn-add-exchange {
+            width: 100%; padding: 11px; border: none; border-radius: 10px;
+            background: var(--primary-color); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+        .wallet-card {
+            margin: 12px 16px 0; padding: 14px; border-radius: 14px;
+            background: var(--background-color); border: 1px solid var(--divider);
+        }
+        .wallet-card-top {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
+        }
+        .wallet-currency-title {
+            display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: var(--text-primary);
+        }
+        .wallet-remaining {
+            font-size: 17px; font-weight: 800; color: var(--primary-color); text-align: right;
+        }
+        .wallet-sub-total {
+            font-size: 12px; color: var(--text-secondary); text-align: right; margin-top: 2px;
+        }
+        .wallet-progress-bg {
+            height: 6px; border-radius: 999px; background: var(--divider); overflow: hidden; margin: 10px 0 8px;
+        }
+        .wallet-progress-fill {
+            height: 100%; background: var(--primary-color); border-radius: 999px; transition: width 0.25s;
+        }
+        .wallet-meta-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            font-size: 12px; color: var(--text-secondary); flex-wrap: wrap;
+        }
+        .wallet-apply-btn {
+            border: 1px solid var(--primary-color); background: var(--primary-light); color: var(--primary-color);
+            font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+        }
+        .wallet-entries {
+            margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--divider);
+            display: none; flex-direction: column; gap: 8px;
+        }
+        .wallet-entries.open { display: flex; }
+        .wallet-entry-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 8px 10px; border-radius: 8px; background: var(--white); border: 1px solid var(--divider);
+        }
+        .wallet-entry-info { flex: 1; min-width: 0; }
+        .wallet-entry-main { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+        .wallet-entry-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+        .wallet-deduct-badge {
+            display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 700;
+            padding: 2px 6px; border-radius: 5px; background: var(--primary-light); color: var(--primary-color);
+        }
+        .exchange-form-label {
+            font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; text-align: left;
+        }
+        .exchange-select {
+            width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--chip-border);
+            border-radius: 8px; background: var(--background-color); color: var(--text-primary);
+            font-size: 15px; font-weight: 700; box-sizing: border-box;
+        }
+
         /* 키패드 */
         .keypad-layout {
             background-color: var(--keypad-bg); 
@@ -718,6 +796,23 @@
             <button id="btnResetCustomRate" class="btn-reset-rate" style="display:none;">기본 환율로 복원</button>
         </div>
     </div>
+    <div id="exchangeAddPopup" class="edit-popup-overlay">
+        <div class="edit-popup-box">
+            <div class="edit-popup-title" id="txtExchangeAddTitle">환전 내역 추가</div>
+            <div class="exchange-form-label" id="txtExchangeCurrencyLabel">환전 통화</div>
+            <select id="exchangeCurrencySelect" class="exchange-select" onchange="onExchangeCurrencyChange()"></select>
+            <div class="exchange-form-label" id="txtExchangeAmountLabel">환전한 금액</div>
+            <input type="text" id="exchangeAmountInput" class="edit-popup-input" inputmode="decimal" placeholder="예: 1000" style="margin-bottom:10px;">
+            <div class="exchange-form-label" id="txtExchangeRateLabel">적용 환율 (1 달러 = 원)</div>
+            <input type="text" id="exchangeRateInput" class="edit-popup-input" inputmode="decimal" placeholder="예: 1328.5" style="margin-bottom:10px;">
+            <div class="exchange-form-label" id="txtExchangeMemoLabel">메모 (선택)</div>
+            <input type="text" id="exchangeMemoInput" class="edit-popup-input" placeholder="예: 공항 환전, 트래블월렛" style="margin-bottom:14px;">
+            <div class="edit-popup-btns">
+                <button id="btnCancelExchangeAdd" class="edit-popup-btn btn-cancel-edit" onclick="closeWithBack('exchangeAddPopup')">취소</button>
+                <button id="btnSaveExchangeAdd" class="edit-popup-btn btn-save-edit" onclick="saveExchangeEntry()">저장</button>
+            </div>
+        </div>
+    </div>
     <div id="customEditPopup" class="edit-popup-overlay">
         <div class="edit-popup-box">
             <div class="edit-popup-title" id="txtEditAmountTitle">금액 수정</div>
@@ -774,6 +869,13 @@
                         <button class="lang-btn" id="btnLangKo" onclick="setLanguage('ko')">한국어</button>
                         <button class="lang-btn" id="btnLangEn" onclick="setLanguage('en')">English</button>
                     </div>
+                </div>
+                <div class="settings-item" onclick="openExchangeModal()">
+                    <div style="display:flex; align-items:center;">
+                        <i class="fas fa-wallet" style="margin-right:10px; color:var(--text-secondary);"></i>
+                        <span id="txtMyExchange">내 환전</span>
+                    </div>
+                    <i class="fas fa-chevron-right" style="font-size:12px; color:var(--text-secondary);"></i>
                 </div>
                 <div class="settings-item" onclick="openFullEditModal()">
                     <div style="display:flex; align-items:center;">
@@ -880,7 +982,7 @@
     <div class="modal-overlay" id="historyModal" onclick="closeWithBack('historyModal')">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header">
-                <span class="modal-title" id="txtHistoryTitle">계산 기록</span>
+                <span class="modal-title" id="txtHistoryTitle">기록</span>
                 <div style="display:flex; align-items:center;">
                     <button id="btnDeleteAllHistory" class="modal-action-btn btn-delete-all" onclick="deleteAllHistory()" title="전체 삭제">
                         <i class="fas fa-trash-can"></i>
@@ -891,7 +993,17 @@
                     <button style="border:none; background:none; font-size:24px; color:var(--text-primary); margin-left:8px;" onclick="closeWithBack('historyModal')">&times;</button>
                 </div>
             </div>
+            <div class="history-tabs">
+                <button class="history-tab-btn active" id="tabBtnCalcHistory" onclick="switchHistoryTab('calc')">계산 기록</button>
+                <button class="history-tab-btn" id="tabBtnMyExchange" onclick="switchHistoryTab('exchange')">내 환전</button>
+            </div>
             <div class="modal-list" id="historyList"></div>
+            <div class="exchange-panel" id="exchangePanel">
+                <div class="exchange-add-bar">
+                    <button class="btn-add-exchange" id="btnOpenExchangeAdd" onclick="openExchangeAddPopup()">+ 환전 내역 추가</button>
+                </div>
+                <div id="exchangeList" style="padding-bottom:16px;"></div>
+            </div>
             <div class="modal-spacer"></div>
         </div>
     </div>
@@ -966,7 +1078,7 @@
             ko: {
                 title: '워니계산기', settings: '설정', language: '언어', editList: '통화 목록 편집',
                 darkMode: '다크 모드', editQuick: '빠른 금액 편집', quickDesc: '현재 선택된 통화의 빠른 금액을 수정합니다.',
-                addRemove: '목록 편집', search: '검색 (국가명, 코드)', historyTitle: '계산 기록',
+                addRemove: '목록 편집', search: '검색 (국가명, 코드)', historyTitle: '기록',
                 update: '업데이트 완료', updateBtnTitle: '업데이트', updating: '업데이트 중...', refreshing: '새로고침 중...',
                 saved: '저장되었습니다.', unitMan: '만', unitEok: '억', done: '완료', addPresetBtn: '+ 추가',
                 atLeastOne: '최소 1개의 통화는 선택해야 합니다.', emptyHistory: '기록이 없습니다.', standard: '기준',
@@ -1001,7 +1113,22 @@
                 allHistoryCopied: '전체 기록이 복사되었습니다.', historyCopied: '기록이 복사되었습니다.',
                 invalidNumber: '유효한 숫자를 입력해주세요.', confirmDelete: '삭제하시겠습니까?',
                 noHistoryToDelete: '삭제할 기록이 없습니다.', confirmDeleteAll: '모든 기록을 삭제하시겠습니까? (복구할 수 없습니다)',
-                allHistoryDeleted: '전체 기록이 삭제되었습니다.', pressBackAgain: "'뒤로' 버튼을 한번 더 누르면 종료됩니다."
+                allHistoryDeleted: '전체 기록이 삭제되었습니다.', pressBackAgain: "'뒤로' 버튼을 한번 더 누르면 종료됩니다.",
+                historyTabCalc: '계산 기록', historyTabExchange: '내 환전', myExchange: '내 환전',
+                exchangeAddBtn: '+ 환전 내역 추가', exchangeAddTitle: '환전 내역 추가',
+                exchangeCurrencyLabel: '환전 통화', exchangeAmountLabel: '환전한 금액',
+                exchangeRateLabelPrefix: '적용 환율', exchangeMemoLabel: '메모 (선택)',
+                exchangeAmountPlaceholder: '예: 1000', exchangeRatePlaceholder: '예: 1328.5',
+                exchangeMemoPlaceholder: '예: 공항 환전, 트래블월렛',
+                exchangeEmpty: '등록된 환전 내역이 없습니다.\n위 버튼으로 환전한 금액과 환율을 추가해 보세요.',
+                exchangeRemainingLabel: '남은 금액', exchangeAvgRateLabel: '평균 환율',
+                exchangeTotalPaidLabel: '총 환전 원화', exchangeApplyAvg: '내 환율 적용',
+                exchangeAppliedAvg: '평균 환율을 내 환율에 적용했습니다.',
+                exchangeDetailToggle: '환전 상세 내역', exchangeSaved: '환전 내역이 추가되었습니다.',
+                exchangeDeleted: '환전 내역이 삭제되었습니다.', exchangeConfirmDelete: '이 환전 내역을 삭제하시겠습니까?',
+                exchangeInvalidAmount: '0보다 큰 환전 금액을 입력해주세요.',
+                exchangeInvalidRate: '0보다 큰 환율을 입력해주세요.',
+                walletDeductBadgePrefix: '지갑 차감', walletRemainingToast: '남은 금액'
             },
             en: {
                 title: 'Woney Calculator', settings: 'Settings', language: 'Language', editList: 'Edit Currency List',
@@ -1041,7 +1168,22 @@
                 allHistoryCopied: 'All history copied.', historyCopied: 'History copied.',
                 invalidNumber: 'Please enter a valid number.', confirmDelete: 'Delete this item?',
                 noHistoryToDelete: 'No history to delete.', confirmDeleteAll: 'Delete all history? (Cannot be undone)',
-                allHistoryDeleted: 'All history deleted.', pressBackAgain: 'Press back again to exit.'
+                allHistoryDeleted: 'All history deleted.', pressBackAgain: 'Press back again to exit.',
+                historyTabCalc: 'History', historyTabExchange: 'My Exchange', myExchange: 'My Exchange',
+                exchangeAddBtn: '+ Add Exchange', exchangeAddTitle: 'Add Exchange Record',
+                exchangeCurrencyLabel: 'Currency', exchangeAmountLabel: 'Exchanged Amount',
+                exchangeRateLabelPrefix: 'Exchange Rate', exchangeMemoLabel: 'Memo (Optional)',
+                exchangeAmountPlaceholder: 'e.g. 1000', exchangeRatePlaceholder: 'e.g. 1328.5',
+                exchangeMemoPlaceholder: 'e.g. Airport, Travel Card',
+                exchangeEmpty: 'No exchange records yet.\nTap above to add your exchanged amount and rate.',
+                exchangeRemainingLabel: 'Remaining', exchangeAvgRateLabel: 'Avg Rate',
+                exchangeTotalPaidLabel: 'Total KRW Paid', exchangeApplyAvg: 'Apply to Custom Rate',
+                exchangeAppliedAvg: 'Applied average rate to Custom Rate.',
+                exchangeDetailToggle: 'Exchange Details', exchangeSaved: 'Exchange record added.',
+                exchangeDeleted: 'Exchange record deleted.', exchangeConfirmDelete: 'Delete this exchange record?',
+                exchangeInvalidAmount: 'Enter a valid amount greater than 0.',
+                exchangeInvalidRate: 'Enter a valid rate greater than 0.',
+                walletDeductBadgePrefix: 'Wallet', walletRemainingToast: 'Remaining'
             }
         };
 
@@ -1125,6 +1267,7 @@
             customRates: {},
             percentPresets: null,
             history: [],
+            exchanges: [],
             customPresets: {},
             historyDays: null,
             historyDates: []
@@ -1145,6 +1288,7 @@
             if(localStorage.getItem('calc_codes')) state.codes = JSON.parse(localStorage.getItem('calc_codes'));
             if(localStorage.getItem('calc_favs')) state.favorites = JSON.parse(localStorage.getItem('calc_favs'));
             if(localStorage.getItem('calc_history')) state.history = JSON.parse(localStorage.getItem('calc_history'));
+            if(localStorage.getItem('calc_exchanges')) state.exchanges = JSON.parse(localStorage.getItem('calc_exchanges'));
             if(localStorage.getItem('calc_presets')) state.customPresets = JSON.parse(localStorage.getItem('calc_presets'));
             if(localStorage.getItem('calc_custom_rates')) state.customRates = JSON.parse(localStorage.getItem('calc_custom_rates'));
             if(localStorage.getItem('calc_percent_presets')) state.percentPresets = JSON.parse(localStorage.getItem('calc_percent_presets'));
@@ -1170,6 +1314,7 @@
             localStorage.setItem('calc_codes', JSON.stringify(state.codes));
             localStorage.setItem('calc_favs', JSON.stringify(state.favorites));
             localStorage.setItem('calc_history', JSON.stringify(state.history));
+            localStorage.setItem('calc_exchanges', JSON.stringify(state.exchanges));
             localStorage.setItem('calc_presets', JSON.stringify(state.customPresets));
             localStorage.setItem('calc_custom_rates', JSON.stringify(state.customRates));
             if (Array.isArray(state.percentPresets)) {
@@ -1959,6 +2104,18 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 return;
             }
 
+            const exchangeAddPopup = document.getElementById('exchangeAddPopup');
+            if (exchangeAddPopup && exchangeAddPopup.classList.contains('active')) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveExchangeEntry();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeWithBack('exchangeAddPopup');
+                }
+                return;
+            }
+
             const memoPopup = document.getElementById('memoEditPopup');
             if (memoPopup && memoPopup.classList.contains('active')) {
                 // 입력창 외부 포커스 상태에서도 ESC 닫기 보장
@@ -2048,11 +2205,26 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
 
             const now = new Date();
             const timeString = `${now.getMonth()+1}/${now.getDate()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
-            
-            state.history.push({ date: timeString, code: state.activeCode, amount: num.toString() });
+
+            const hasWallet = state.exchanges.some(ex => ex.code === state.activeCode);
+            state.history.push({
+                date: timeString,
+                code: state.activeCode,
+                amount: num.toString(),
+                walletDeducted: hasWallet
+            });
             if(state.history.length > 30) state.history.shift();
             saveState();
-            showToast(i18n[state.lang].saved);
+
+            if (hasWallet) {
+                const t = i18n[state.lang];
+                const summary = getWalletSummary(state.activeCode);
+                const info = allCurrencies[state.activeCode];
+                const formattedRem = summary.remaining.toLocaleString(undefined, { maximumFractionDigits: info ? info.decimals : 2 });
+                showToast(`${t.saved} (${state.activeCode} ${t.walletRemainingToast}: ${info ? info.symbol : ''}${formattedRem})`);
+            } else {
+                showToast(i18n[state.lang].saved);
+            }
 
             setTimeout(() => { isSaving = false; }, 1500); // 1.5초 후 잠금 해제
         }
@@ -2490,7 +2662,17 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 txtCustomRateTitle: t.customRateTitle,
                 btnCancelCustomRate: t.cancel,
                 btnSaveCustomRate: t.customRateApply,
-                btnResetCustomRate: t.customRateReset
+                btnResetCustomRate: t.customRateReset,
+                txtMyExchange: t.myExchange,
+                tabBtnCalcHistory: t.historyTabCalc,
+                tabBtnMyExchange: t.historyTabExchange,
+                btnOpenExchangeAdd: t.exchangeAddBtn,
+                txtExchangeAddTitle: t.exchangeAddTitle,
+                txtExchangeCurrencyLabel: t.exchangeCurrencyLabel,
+                txtExchangeAmountLabel: t.exchangeAmountLabel,
+                txtExchangeMemoLabel: t.exchangeMemoLabel,
+                btnCancelExchangeAdd: t.cancel,
+                btnSaveExchangeAdd: t.saveBtn
             };
             Object.entries(textMap).forEach(([id, text]) => {
                 const el = document.getElementById(id);
@@ -2502,7 +2684,10 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 fullEditSearch: t.search,
                 customEditInput: t.editAmountPlaceholder,
                 memoEditInput: t.memoPlaceholder,
-                customRateInput: t.customRatePlaceholder
+                customRateInput: t.customRatePlaceholder,
+                exchangeAmountInput: t.exchangeAmountPlaceholder,
+                exchangeRateInput: t.exchangeRatePlaceholder,
+                exchangeMemoInput: t.exchangeMemoPlaceholder
             };
             Object.entries(placeholderMap).forEach(([id, text]) => {
                 const el = document.getElementById(id);
@@ -2557,9 +2742,58 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             updateLangUI();
         }
 
+        let currentHistoryTab = 'calc';
+        const expandedWalletCodes = {};
+
+        /**
+         * 특정 통화의 환전 지갑 요약(총 환전액, 가중평균 환율, 지출 합계, 남은 금액, 개별 내역)을 계산한다.
+         */
+        function getWalletSummary(code) {
+            const entries = state.exchanges.filter(ex => ex.code === code);
+            let totalExchanged = 0;
+            let totalKrwPaid = 0;
+            entries.forEach(ex => {
+                totalExchanged += ex.amount;
+                totalKrwPaid += ex.amount * ex.unitRate;
+            });
+            const avgUnitRate = totalExchanged > 0 ? totalKrwPaid / totalExchanged : 0;
+            const spent = state.history
+                .filter(h => h.code === code && h.walletDeducted)
+                .reduce((sum, h) => sum + (parseFloat(h.amount) || 0), 0);
+            const remaining = totalExchanged - spent;
+            return { entries, totalExchanged, totalKrwPaid, avgUnitRate, spent, remaining };
+        }
+
+        function switchHistoryTab(tab) {
+            currentHistoryTab = tab === 'exchange' ? 'exchange' : 'calc';
+            const calcBtn = document.getElementById('tabBtnCalcHistory');
+            const exBtn = document.getElementById('tabBtnMyExchange');
+            const historyList = document.getElementById('historyList');
+            const exchangePanel = document.getElementById('exchangePanel');
+            const delAllBtn = document.getElementById('btnDeleteAllHistory');
+            const shareAllBtn = document.getElementById('btnShareAllHistory');
+
+            const isExchange = currentHistoryTab === 'exchange';
+            if (calcBtn) calcBtn.classList.toggle('active', !isExchange);
+            if (exBtn) exBtn.classList.toggle('active', isExchange);
+            if (historyList) historyList.style.display = isExchange ? 'none' : 'block';
+            if (exchangePanel) exchangePanel.classList.toggle('active', isExchange);
+            if (delAllBtn) delAllBtn.style.display = isExchange ? 'none' : '';
+            if (shareAllBtn) shareAllBtn.style.display = isExchange ? 'none' : '';
+
+            if (isExchange) renderExchangeList();
+            else renderHistoryList();
+        }
+
+        function openExchangeModal() {
+            document.getElementById('settingsModal').classList.remove('active');
+            switchHistoryTab('exchange');
+            openModal('historyModal');
+        }
+
         function toggleHistoryModal(show) {
             if(show) {
-                renderHistoryList();
+                switchHistoryTab('calc');
                 openModal('historyModal');
             } else { closeWithBack('historyModal'); }
         }
@@ -2570,15 +2804,20 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             if(state.history.length === 0) {
                 list.innerHTML = `<div style="padding:40px; text-align:center; color:var(--text-secondary);">${i18n[state.lang].emptyHistory}</div>`;
             } else {
+                const t = i18n[state.lang];
                 state.history.slice().reverse().forEach((h, index) => {
                     const originalIndex = state.history.length - 1 - index;
                     const info = allCurrencies[h.code];
                     const div = document.createElement('div');
                     div.className = 'history-item';
+                    const deductHtml = h.walletDeducted
+                        ? `<div class="wallet-deduct-badge">${t.walletDeductBadgePrefix} -${info.symbol}${parseFloat(h.amount).toLocaleString()}</div>`
+                        : '';
                     div.innerHTML = `
                         <div class="history-info-col" style="flex: 1; min-width: 0; padding-right: 10px;">
                             <div class="history-date">${h.date}</div>
                             <div class="history-val">${info.symbol} ${parseFloat(h.amount).toLocaleString()} ${h.code}</div>
+                            ${deductHtml}
                         </div>
                         <div class="history-btn-group">
                             <button class="history-action-btn btn-memo" onclick="editMemo(${originalIndex}); event.stopPropagation();" title="${i18n[state.lang].memoBtnTitle}"><i class="fas fa-note-sticky"></i></button>
@@ -2607,6 +2846,218 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                     list.appendChild(div);
                 });
             }
+        }
+
+        /**
+         * 내 환전(외화 지갑) 탭 목록과 통화별 잔액·평균 환율·개별 환전 내역을 렌더링한다.
+         */
+        function renderExchangeList() {
+            const container = document.getElementById('exchangeList');
+            if (!container) return;
+            const t = i18n[state.lang];
+            container.innerHTML = '';
+
+            const codes = [];
+            state.exchanges.forEach(ex => {
+                if (!codes.includes(ex.code)) codes.push(ex.code);
+            });
+
+            if (codes.length === 0) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.style.cssText = 'padding:44px 24px; text-align:center; color:var(--text-secondary); white-space:pre-line; line-height:1.6;';
+                emptyDiv.textContent = t.exchangeEmpty;
+                container.appendChild(emptyDiv);
+                return;
+            }
+
+            codes.forEach(code => {
+                const info = allCurrencies[code];
+                if (!info) return;
+                const summary = getWalletSummary(code);
+                const countryName = state.lang === 'ko' ? info.nameKo : info.nameEn;
+                const unitLabel = state.lang === 'ko' ? info.unitKo : info.unitEn;
+                const krwLabel = state.lang === 'ko' ? '원' : 'KRW';
+                const avgDisplayRate = summary.avgUnitRate * info.displayUnit;
+                const ratio = summary.totalExchanged > 0
+                    ? Math.max(0, Math.min(100, (summary.remaining / summary.totalExchanged) * 100))
+                    : 0;
+                const isExpanded = Boolean(expandedWalletCodes[code]);
+
+                const card = document.createElement('div');
+                card.className = 'wallet-card';
+                const remStr = summary.remaining.toLocaleString(undefined, { maximumFractionDigits: info.decimals });
+                const totalStr = summary.totalExchanged.toLocaleString(undefined, { maximumFractionDigits: info.decimals });
+                const avgStr = avgDisplayRate.toLocaleString(undefined, { maximumFractionDigits: 2 });
+                const paidStr = Math.round(summary.totalKrwPaid).toLocaleString();
+
+                card.innerHTML = `
+                    <div class="wallet-card-top" onclick="toggleWalletEntries('${code}')">
+                        <div>
+                            <div class="wallet-currency-title">
+                                <span class="fi fi-${info.flag}" style="border-radius:3px;"></span>
+                                <span>${countryName} (${code})</span>
+                                <i class="fas fa-chevron-${isExpanded ? 'up' : 'down'}" style="font-size:11px; color:var(--text-secondary);"></i>
+                            </div>
+                            <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">${t.exchangeDetailToggle} (${summary.entries.length})</div>
+                        </div>
+                        <div>
+                            <div class="wallet-remaining" style="${summary.remaining < 0 ? 'color:var(--delete-color);' : ''}">${t.exchangeRemainingLabel} ${info.symbol}${remStr}</div>
+                            <div class="wallet-sub-total">/ ${info.symbol}${totalStr}</div>
+                        </div>
+                    </div>
+                    <div class="wallet-progress-bg">
+                        <div class="wallet-progress-fill" style="width:${ratio}%; ${summary.remaining < 0 ? 'background:var(--delete-color);' : ''}"></div>
+                    </div>
+                    <div class="wallet-meta-row">
+                        <span>${t.exchangeAvgRateLabel}: ${info.displayUnit} ${unitLabel} = ${avgStr} ${krwLabel} (${paidStr}${krwLabel})</span>
+                        <button class="wallet-apply-btn" onclick="applyWalletAvgRate('${code}'); event.stopPropagation();">${t.exchangeApplyAvg}</button>
+                    </div>
+                    <div class="wallet-entries ${isExpanded ? 'open' : ''}"></div>
+                `;
+
+                const entriesEl = card.querySelector('.wallet-entries');
+                summary.entries.slice().reverse().forEach(entry => {
+                    const row = document.createElement('div');
+                    row.className = 'wallet-entry-row';
+                    const entryDisplayRate = (entry.unitRate * info.displayUnit).toLocaleString(undefined, { maximumFractionDigits: 2 });
+                    const entryKrw = Math.round(entry.amount * entry.unitRate).toLocaleString();
+
+                    const infoCol = document.createElement('div');
+                    infoCol.className = 'wallet-entry-info';
+
+                    const mainLine = document.createElement('div');
+                    mainLine.className = 'wallet-entry-main';
+                    mainLine.textContent = `${info.symbol}${entry.amount.toLocaleString(undefined, { maximumFractionDigits: info.decimals })} · ${info.displayUnit}${unitLabel}=${entryDisplayRate}${krwLabel}`;
+
+                    const subLine = document.createElement('div');
+                    subLine.className = 'wallet-entry-sub';
+                    subLine.textContent = `${entry.date} · ${entryKrw}${krwLabel}${entry.memo ? ' · ' + entry.memo : ''}`;
+
+                    infoCol.appendChild(mainLine);
+                    infoCol.appendChild(subLine);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'history-action-btn btn-del';
+                    delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                    delBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        deleteExchangeEntry(entry.id);
+                    };
+
+                    row.appendChild(infoCol);
+                    row.appendChild(delBtn);
+                    entriesEl.appendChild(row);
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function toggleWalletEntries(code) {
+            expandedWalletCodes[code] = !expandedWalletCodes[code];
+            renderExchangeList();
+        }
+
+        function applyWalletAvgRate(code) {
+            const summary = getWalletSummary(code);
+            if (!summary.avgUnitRate || summary.avgUnitRate <= 0) return;
+            state.customRates[code] = 1 / summary.avgUnitRate;
+            saveState();
+            renderList();
+            calculateWithExpression();
+            showToast(i18n[state.lang].exchangeAppliedAvg);
+        }
+
+        function openExchangeAddPopup() {
+            const select = document.getElementById('exchangeCurrencySelect');
+            select.innerHTML = '';
+
+            const orderedCodes = [];
+            state.codes.forEach(c => { if (c !== 'KRW' && allCurrencies[c] && !orderedCodes.includes(c)) orderedCodes.push(c); });
+            Object.keys(allCurrencies).forEach(c => { if (c !== 'KRW' && !orderedCodes.includes(c)) orderedCodes.push(c); });
+
+            orderedCodes.forEach(code => {
+                const info = allCurrencies[code];
+                const opt = document.createElement('option');
+                opt.value = code;
+                opt.textContent = `${state.lang === 'ko' ? info.nameKo : info.nameEn} (${code})`;
+                select.appendChild(opt);
+            });
+
+            if (state.activeCode !== 'KRW' && allCurrencies[state.activeCode]) {
+                select.value = state.activeCode;
+            } else if (orderedCodes.includes('USD')) {
+                select.value = 'USD';
+            }
+
+            document.getElementById('exchangeAmountInput').value = '';
+            document.getElementById('exchangeMemoInput').value = '';
+            onExchangeCurrencyChange();
+            openModal('exchangeAddPopup');
+            setTimeout(() => document.getElementById('exchangeAmountInput').focus(), 100);
+        }
+
+        function onExchangeCurrencyChange() {
+            const code = document.getElementById('exchangeCurrencySelect').value;
+            const info = allCurrencies[code];
+            if (!info) return;
+            const t = i18n[state.lang];
+            const unitLabel = state.lang === 'ko' ? info.unitKo : info.unitEn;
+            const krwLabel = state.lang === 'ko' ? '원' : 'KRW';
+            document.getElementById('txtExchangeRateLabel').innerText = `${t.exchangeRateLabelPrefix} (${info.displayUnit} ${unitLabel} = ${krwLabel})`;
+
+            const effRate = getEffectiveRate(code);
+            const defaultDisplayRate = effRate > 0 ? (info.displayUnit / effRate) : 0;
+            document.getElementById('exchangeRateInput').value = defaultDisplayRate > 0 ? Number(defaultDisplayRate.toFixed(2)) : '';
+        }
+
+        function saveExchangeEntry() {
+            const t = i18n[state.lang];
+            const code = document.getElementById('exchangeCurrencySelect').value;
+            const info = allCurrencies[code];
+            if (!info) return;
+
+            const amtRaw = document.getElementById('exchangeAmountInput').value.replace(/,/g, '').trim();
+            const rateRaw = document.getElementById('exchangeRateInput').value.replace(/,/g, '').trim();
+            const memo = document.getElementById('exchangeMemoInput').value.trim();
+
+            const amount = parseFloat(amtRaw);
+            const displayRate = parseFloat(rateRaw);
+
+            if (isNaN(amount) || !Number.isFinite(amount) || amount <= 0) {
+                showToast(t.exchangeInvalidAmount);
+                return;
+            }
+            if (isNaN(displayRate) || !Number.isFinite(displayRate) || displayRate <= 0) {
+                showToast(t.exchangeInvalidRate);
+                return;
+            }
+
+            const now = new Date();
+            const dateStr = `${now.getMonth()+1}/${now.getDate()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+
+            state.exchanges.push({
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                date: dateStr,
+                code,
+                amount,
+                unitRate: displayRate / info.displayUnit,
+                memo
+            });
+            expandedWalletCodes[code] = true;
+            saveState();
+            renderExchangeList();
+            closeWithBack('exchangeAddPopup');
+            showToast(t.exchangeSaved);
+        }
+
+        function deleteExchangeEntry(entryId) {
+            const t = i18n[state.lang];
+            if (!confirm(t.exchangeConfirmDelete)) return;
+            state.exchanges = state.exchanges.filter(ex => ex.id !== entryId);
+            saveState();
+            renderExchangeList();
+            showToast(t.exchangeDeleted);
         }
 
         function shareAllHistory() {
@@ -3430,8 +3881,8 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 App.addListener('backButton', ({ canGoBack }) => {
                     const activeModal = document.querySelector('.modal-overlay.active');
                     
-                    // 1. 팝업(금액 수정, 메모 작성, 내 환율 설정)이 열려있으면 팝업 닫기 (최우선)
-                    const popupIds = ['customEditPopup', 'memoEditPopup', 'customRatePopup'];
+                    // 1. 팝업(금액 수정, 메모 작성, 내 환율 설정, 환전 내역 추가)이 열려있으면 팝업 닫기 (최우선)
+                    const popupIds = ['customEditPopup', 'memoEditPopup', 'customRatePopup', 'exchangeAddPopup'];
                     for (const popupId of popupIds) {
                         const popupEl = document.getElementById(popupId);
                         if (popupEl && popupEl.classList.contains('active')) {
