@@ -378,6 +378,10 @@
         .wallet-meta-actions {
             display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto;
         }
+        .wallet-summary-line {
+            padding: 7px 10px; border-radius: 8px; background: var(--primary-light); color: var(--primary-color);
+            font-size: 12px; font-weight: 700; text-align: center;
+        }
         .wallet-toggle-btn {
             border: 1px solid var(--divider); background: var(--white); color: var(--text-secondary);
             font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer;
@@ -1175,6 +1179,7 @@
                 exchangeMemoPlaceholder: '공항 환전, 트래블월렛',
                 exchangeEmpty: '등록된 환전 내역이 없습니다.\n위 버튼으로 환전한 금액과 환율을 추가해 보세요.',
                 exchangeRemainingLabel: '남은 금액', exchangeAvgRateLabel: '평균 환율',
+                exchangeSummaryTotal: '총금액', exchangeSummaryUsed: '사용한 금액', exchangeSummaryLeft: '남은 금액',
                 exchangeTotalPaidLabel: '총 환전 원화', exchangeApplyAvg: '내 환율 적용',
                 exchangeCancelAvg: '내 환율 해지', exchangeCanceledAvg: '내 환율을 해지했습니다.',
                 exchangeAppliedAvg: '평균 환율을 내 환율에 적용했습니다.',
@@ -1236,6 +1241,7 @@
                 exchangeMemoPlaceholder: 'Airport, Travel Card',
                 exchangeEmpty: 'No exchange records yet.\nTap above to add your exchanged amount and rate.',
                 exchangeRemainingLabel: 'Remaining', exchangeAvgRateLabel: 'Avg Rate',
+                exchangeSummaryTotal: 'Total', exchangeSummaryUsed: 'Used', exchangeSummaryLeft: 'Left',
                 exchangeTotalPaidLabel: 'Total KRW Paid', exchangeApplyAvg: 'Apply Custom Rate',
                 exchangeCancelAvg: 'Remove Custom Rate', exchangeCanceledAvg: 'Custom rate removed.',
                 exchangeAppliedAvg: 'Applied average rate to Custom Rate.',
@@ -3043,16 +3049,17 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                         </div>
                         <div>
                             <div class="wallet-remaining" style="${summary.remaining < 0 ? 'color:var(--delete-color);' : ''}">${t.exchangeRemainingLabel} ${info.symbol}${remStr}</div>
-                            <div class="wallet-sub-total">/ ${info.symbol}${totalStr}</div>
                         </div>
                     </div>
                     <div class="wallet-progress-bg">
                         <div class="wallet-progress-fill" style="width:${ratio}%; ${summary.remaining < 0 ? 'background:var(--delete-color);' : ''}"></div>
                     </div>
-                    <div class="wallet-meta-row">
+                    <div class="wallet-meta-row" style="margin-bottom:6px;">
                         <span style="flex:1; min-width:0;">${metaLeftText}</span>
+                    </div>
+                    <div class="wallet-meta-row">
+                        ${applyBtnHtml}
                         <div class="wallet-meta-actions">
-                            ${applyBtnHtml}
                             <button class="wallet-toggle-btn" onclick="toggleWalletEntries('${code}'); event.stopPropagation();" title="${t.exchangeDetailToggle}">
                                 <span>${summary.entries.length}</span>
                                 <i class="fas fa-chevron-${isExpanded ? 'up' : 'down'}" style="font-size:10px;"></i>
@@ -3063,6 +3070,12 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 `;
 
                 const entriesEl = card.querySelector('.wallet-entries');
+                const usedStr = summary.spent.toLocaleString(undefined, { maximumFractionDigits: info.decimals });
+                const summaryLine = document.createElement('div');
+                summaryLine.className = 'wallet-summary-line';
+                summaryLine.textContent = `${t.exchangeSummaryTotal} ${info.symbol}${totalStr} - ${t.exchangeSummaryUsed} ${info.symbol}${usedStr} = ${t.exchangeSummaryLeft} ${info.symbol}${remStr}`;
+                entriesEl.appendChild(summaryLine);
+
                 summary.entries.slice().reverse().forEach(entry => {
                     const row = document.createElement('div');
                     row.className = 'wallet-entry-row';
