@@ -802,9 +802,9 @@
             <div class="exchange-form-label" id="txtExchangeCurrencyLabel">환전 통화</div>
             <select id="exchangeCurrencySelect" class="exchange-select" onchange="onExchangeCurrencyChange()"></select>
             <div class="exchange-form-label" id="txtExchangeAmountLabel">환전한 금액</div>
-            <input type="text" id="exchangeAmountInput" class="edit-popup-input" inputmode="decimal" placeholder="예: 1000" style="margin-bottom:10px;">
+            <input type="text" id="exchangeAmountInput" class="edit-popup-input" inputmode="decimal" oninput="formatNumericInputWithCommas(this)" placeholder="예: 1000" style="margin-bottom:10px;">
             <div class="exchange-form-label" id="txtExchangeRateLabel">적용 환율 (1 달러 = 원)</div>
-            <input type="text" id="exchangeRateInput" class="edit-popup-input" inputmode="decimal" placeholder="예: 1328.5" style="margin-bottom:10px;">
+            <input type="text" id="exchangeRateInput" class="edit-popup-input" inputmode="decimal" oninput="formatNumericInputWithCommas(this)" placeholder="예: 1328.5" style="margin-bottom:10px;">
             <div class="exchange-form-label" id="txtExchangeMemoLabel">메모 (선택)</div>
             <input type="text" id="exchangeMemoInput" class="edit-popup-input" placeholder="예: 공항 환전, 트래블월렛" style="margin-bottom:14px;">
             <div class="edit-popup-btns">
@@ -2238,7 +2238,7 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
         }
         window.onpopstate = function(event) {
             // 팝업이 열려 있으면 최우선으로 닫기
-            const popupIds = ['customEditPopup', 'memoEditPopup', 'customRatePopup'];
+            const popupIds = ['customEditPopup', 'memoEditPopup', 'customRatePopup', 'exchangeAddPopup'];
             for (const id of popupIds) {
                 const popup = document.getElementById(id);
                 if (popup && popup.classList.contains('active')) {
@@ -3008,7 +3008,19 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
 
             const effRate = getEffectiveRate(code);
             const defaultDisplayRate = effRate > 0 ? (info.displayUnit / effRate) : 0;
-            document.getElementById('exchangeRateInput').value = defaultDisplayRate > 0 ? Number(defaultDisplayRate.toFixed(2)) : '';
+            const rateInput = document.getElementById('exchangeRateInput');
+            rateInput.value = defaultDisplayRate > 0 ? Number(defaultDisplayRate.toFixed(2)).toLocaleString(undefined, { maximumFractionDigits: 2 }) : '';
+        }
+
+        /**
+         * 숫자 입력란에 천 단위 콤마(,)를 실시간으로 포맷팅한다.
+         */
+        function formatNumericInputWithCommas(inputEl) {
+            if (!inputEl) return;
+            const cleaned = inputEl.value.replace(/[^0-9.]/g, '');
+            const parts = cleaned.split('.');
+            const intPart = parts[0] ? parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '';
+            inputEl.value = parts.length > 1 ? `${intPart}.${parts.slice(1).join('')}` : intPart;
         }
 
         function saveExchangeEntry() {
