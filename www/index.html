@@ -81,19 +81,23 @@
             --selected-text-color: #FFFFFF; 
         }
 
+        :root {
+            --ad-offset: 0px;
+        }
+
         body {
             margin: 0; padding: 0;
             background-color: var(--background-color);
             color: var(--text-primary);
             display: flex; flex-direction: column; 
-            height: 100dvh; 
+            height: 100dvh; box-sizing: border-box;
             font-family: 'Roboto', 'Noto Sans KR', sans-serif;
             overflow: hidden; 
             
             user-select: none; -webkit-user-select: none;
             overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;
             
-            padding-top: env(safe-area-inset-top);
+            padding-top: calc(env(safe-area-inset-top) + var(--ad-offset));
             transition: background-color 0.3s, color 0.3s;
         }
 
@@ -350,10 +354,21 @@
             color: var(--text-secondary); font-size: 12px;
             border-bottom: 1px solid var(--divider);
         }
+        .test-ad-box {
+            width: calc(100% - 24px); max-width: 320px; height: 40px;
+            border: 1px dashed var(--chip-border); border-radius: 8px;
+            background-color: var(--keypad-bg);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-size: 12px; font-weight: 600; color: var(--text-secondary);
+        }
+        .test-ad-badge {
+            font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 4px;
+            background-color: var(--primary-light); color: var(--primary-color);
+        }
 
         /* 모달 공통 */
         .modal-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            position: absolute; top: var(--ad-offset); left: 0; width: 100%; height: calc(100% - var(--ad-offset));
             background-color: rgba(0, 0, 0, 0.5); display: none; 
             justify-content: center; align-items: flex-end; z-index: 50;
             opacity: 0; transition: opacity 0.2s;
@@ -643,7 +658,12 @@
         </div>
     </div>
 
-    <div class="ad-container" id="adBanner"></div>
+    <div class="ad-container" id="adBanner">
+        <div class="test-ad-box">
+            <span class="test-ad-badge">AD</span>
+            <span id="txtTestAd">테스트 광고 (320×50 배너 영역)</span>
+        </div>
+    </div>
 
     <div class="recycler-view" id="currencyListContainer">
         <div id="refreshIndicator"><i class="fas fa-spinner fa-spin" style="margin-right:5px;"></i> <span id="txtUpdating">업데이트 중...</span></div>
@@ -790,12 +810,19 @@
                     </div>
                     <i class="fas fa-chevron-right" style="font-size:12px; color:var(--text-secondary);"></i>
                 </div>
+                <div class="settings-item" id="btnAdPrivacyOptions" style="display:none;" onclick="openAdPrivacyOptions()">
+                    <div style="display:flex; align-items:center;">
+                        <i class="fas fa-sliders" style="margin-right:10px; color:var(--text-secondary);"></i>
+                        <span id="txtAdPrivacyOptions">광고 개인정보 설정</span>
+                    </div>
+                    <i class="fas fa-chevron-right" style="font-size:12px; color:var(--text-secondary);"></i>
+                </div>
                 <div class="settings-item">
                     <div style="display:flex; align-items:center;">
                         <i class="fas fa-circle-info" style="margin-right:10px; color:var(--text-secondary);"></i>
                         <span id="txtVersion">앱 버전</span>
                     </div>
-                    <span style="font-size:14px; color:var(--text-secondary);">v1.0.0</span>
+                    <span style="font-size:14px; color:var(--text-secondary);">v1.2.0</span>
                 </div>
                 <div class="modal-spacer"></div>
             </div>
@@ -962,8 +989,10 @@
                 percentResetDone: '기본 퍼센트 버튼으로 복원되었습니다.',
                 percentInvalidVal: '0보다 큰 퍼센트 숫자를 입력해주세요.', percentNewLabel: '항목',
                 percentLabelCard: '카드', percentLabelTax: '세금', percentLabelTip: '팁', percentLabelTaxFree: '면세',
+                testAdText: '테스트 광고 (320×50 배너 영역)',
                 removeAds: '광고 제거', removeAdsSoon: '광고 제거 기능을 준비 중입니다.',
                 appVersion: '앱 버전', contact: '문의하기', contactSubject: '워니계산기 문의', privacy: '개인정보 처리방침',
+                adPrivacyOptions: '광고 개인정보 설정',
                 offlineMode: '오프라인 모드', copied: '복사됨', copyFailed: '복사 실패 (권한 확인)',
                 enterAmount: '금액을 입력해주세요.', confirmDuplicate: '중복된 값입니다. 저장하시겠습니까?',
                 editAmountTitle: '금액 수정', editAmountPlaceholder: '금액 입력',
@@ -1000,8 +1029,10 @@
                 percentResetDone: 'Restored default percent buttons.',
                 percentInvalidVal: 'Enter a valid percentage greater than 0.', percentNewLabel: 'Item',
                 percentLabelCard: 'Fee', percentLabelTax: 'Tax', percentLabelTip: 'Tip', percentLabelTaxFree: 'TaxFree',
+                testAdText: 'Test Ad (320×50 Banner Area)',
                 removeAds: 'Remove Ads', removeAdsSoon: 'Ad removal is coming soon.',
                 appVersion: 'App Version', contact: 'Contact Us', contactSubject: 'Woney Calculator Inquiry', privacy: 'Privacy Policy',
+                adPrivacyOptions: 'Ad Privacy Settings',
                 offlineMode: 'Offline Mode', copied: 'Copied', copyFailed: 'Copy failed (check permissions)',
                 enterAmount: 'Please enter an amount.', confirmDuplicate: 'Duplicate value. Save anyway?',
                 editAmountTitle: 'Edit Amount', editAmountPlaceholder: 'Enter amount',
@@ -2427,12 +2458,14 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 btnDonePercentEdit: t.done,
                 btnAddPercentPreset: t.addPresetBtn,
                 btnResetPercentPresets: t.percentResetBtn,
+                txtTestAd: t.testAdText,
                 txtHistoryBtn: t.historyBtn,
                 txtSaveBtn: t.saveBtn,
                 txtRemoveAds: t.removeAds,
                 txtVersion: t.appVersion,
                 txtContact: t.contact,
                 txtPrivacy: t.privacy,
+                txtAdPrivacyOptions: t.adPrivacyOptions,
                 txtUpdating: t.updating,
                 txtTrendBtn: t.trendBtn,
                 txtTrendTitle: t.trendTitle,
@@ -2513,16 +2546,11 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             state.theme = theme;
             document.documentElement.setAttribute('data-theme', theme);
             
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar) {
-                const { StatusBar, Style } = window.Capacitor.Plugins;
-                
-                if (theme === 'light') {
-                    StatusBar.setBackgroundColor({ color: '#FFFFFF' });
-                    StatusBar.setStyle({ style: 'LIGHT' }); 
-                } else {
-                    StatusBar.setBackgroundColor({ color: '#1E1E1E' });
-                    StatusBar.setStyle({ style: 'DARK' });
-                }
+            // Android 15/16 Edge-to-Edge 호환 최신 API(WindowInsetsControllerCompat)로 시스템 바 아이콘 테마 적용
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BuildInfo) {
+                window.Capacitor.Plugins.BuildInfo.setSystemBarAppearance({
+                    isLight: theme === 'light'
+                }).catch(() => {});
             }
             
             saveState();
@@ -3259,12 +3287,115 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             }, { passive: true });
         }
 
+        // Google 공식 AdMob Android 테스트 배너 ID (로컬 Debug 빌드용)
+        const ADMOB_TEST_BANNER_ID = 'ca-app-pub-3940256099942544/6300978111';
+        // 실제 Google Play 출시용 AdMob 배너 ID (Release 빌드용)
+        const ADMOB_REAL_BANNER_ID = 'ca-app-pub-9892155087017006/8643873706';
+        // Release 빌드에서도 테스트 광고만 보고 싶은 본인 테스트 기기 ID 목록 (필요 시 추가)
+        const ADMOB_TEST_DEVICES = [];
+
+        /**
+         * UMP 개인정보 동의 옵션 요구 상태에 따라 설정 화면의 '광고 개인정보 설정' 메뉴 노출을 갱신한다.
+         * @param {string | undefined} requirementStatus 'REQUIRED' | 'NOT_REQUIRED' | 'UNKNOWN'
+         */
+        function updateAdPrivacyOptionVisibility(requirementStatus) {
+            const btn = document.getElementById('btnAdPrivacyOptions');
+            if (!btn) return;
+            btn.style.display = requirementStatus === 'REQUIRED' ? 'flex' : 'none';
+        }
+
+        /**
+         * 설정 화면에서 유럽(GDPR)·미국 주 규정 동의 변경 양식을 다시 연다.
+         */
+        async function openAdPrivacyOptions() {
+            const cap = window.Capacitor;
+            if (!cap || !cap.Plugins || !cap.Plugins.AdMob) return;
+            const { AdMob } = cap.Plugins;
+            try {
+                await AdMob.showPrivacyOptionsForm();
+                const refreshed = await AdMob.requestConsentInfo({
+                    testDeviceIdentifiers: ADMOB_TEST_DEVICES
+                });
+                updateAdPrivacyOptionVisibility(refreshed && refreshed.privacyOptionsRequirementStatus);
+            } catch (err) {
+                console.warn('광고 개인정보 설정 열기 실패:', err);
+            }
+        }
+
+        /**
+         * 네이티브 Android/iOS 환경에서 Google UMP 동의 확인 후 빌드 타입에 맞춰 AdMob 배너를 표시한다.
+         * - Debug(로컬 실행) 빌드: 테스트 전용 App ID / 배너 ID(isTesting: true) 자동 사용
+         * - Release(출시) 빌드: 실제 발급받은 AdMob App ID / 배너 ID(isTesting: false) 자동 사용
+         * - 웹 브라우저 환경: 기존 테스트 광고 미리보기 박스 유지
+         */
+        async function initAdMob() {
+            const cap = window.Capacitor;
+            if (!cap || !cap.Plugins || !cap.Plugins.AdMob) return;
+            if (typeof cap.isNativePlatform === 'function' && !cap.isNativePlatform()) return;
+
+            const { AdMob, BuildInfo } = cap.Plugins;
+            try {
+                // 빌드 판별 실패 시 실수로 실제 광고가 노출되지 않도록 기본값 true(테스트 모드) 유지
+                let isDebugBuild = true;
+                if (BuildInfo && typeof BuildInfo.isDebug === 'function') {
+                    const info = await BuildInfo.isDebug();
+                    isDebugBuild = Boolean(info && info.isDebug);
+                }
+
+                // 유럽(GDPR)·미국 주 규정 UMP 동의 상태 조회 및 필요 시 동의 팝업 표시
+                let canRequestAds = true;
+                try {
+                    let consentInfo = await AdMob.requestConsentInfo({
+                        testDeviceIdentifiers: ADMOB_TEST_DEVICES
+                    });
+                    if (consentInfo && consentInfo.isConsentFormAvailable && consentInfo.status === 'REQUIRED') {
+                        consentInfo = await AdMob.showConsentForm();
+                    }
+                    if (consentInfo) {
+                        canRequestAds = Boolean(consentInfo.canRequestAds);
+                        updateAdPrivacyOptionVisibility(consentInfo.privacyOptionsRequirementStatus);
+                    }
+                } catch (consentErr) {
+                    // 오프라인 등 동의 확인 실패 시에도 앱 기능은 계속 동작하도록 예외 격리
+                    console.warn('UMP 동의 상태 확인 생략:', consentErr);
+                }
+
+                if (!canRequestAds) return;
+
+                // 네이티브 배너 크기에 맞춰 헤더·모달 상단 여백을 동적으로 확보해 가려짐 방지
+                await AdMob.addListener('bannerAdSizeChanged', (info) => {
+                    const height = info && typeof info.height === 'number' ? info.height : 0;
+                    document.documentElement.style.setProperty('--ad-offset', `${height}px`);
+                    const adBox = document.getElementById('adBanner');
+                    if (adBox) {
+                        adBox.style.display = height > 0 ? 'none' : 'flex';
+                    }
+                });
+
+                await AdMob.initialize({
+                    testingDevices: ADMOB_TEST_DEVICES,
+                    initializeForTesting: isDebugBuild || ADMOB_TEST_DEVICES.length > 0
+                });
+
+                await AdMob.showBanner({
+                    adId: isDebugBuild ? ADMOB_TEST_BANNER_ID : ADMOB_REAL_BANNER_ID,
+                    adSize: 'ADAPTIVE_BANNER',
+                    position: 'TOP_CENTER',
+                    margin: 0,
+                    isTesting: isDebugBuild
+                });
+            } catch (err) {
+                console.warn('AdMob 배너 초기화 실패:', err);
+            }
+        }
+
         window.onload = async () => {
 
             loadState();
             await fetchRates();
             calculate();
             fetchRatesHistory(); // 추세 이력은 초기 계산 화면을 막지 않도록 비동기로 로드
+            initAdMob(); // 네이티브 앱 실행 시 AdMob 테스트 배너 연결
 
              new Sortable(document.getElementById('currencyListContainer'), {
                 animation: 150, 

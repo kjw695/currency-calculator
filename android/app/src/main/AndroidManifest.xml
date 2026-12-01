@@ -24,6 +24,11 @@
 
         </activity>
 
+        <!-- 빌드 타입(debug: 테스트 ID / release: 실제 앱 ID)에 따라 build.gradle에서 자동 치환 -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

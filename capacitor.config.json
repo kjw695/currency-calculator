@@ -1,6 +1,9 @@
 {
-  "appId": "com.woney.calculator",
+  "appId": "com.yourcompany.currencycalculator",
   "appName": "Woney Calculator",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "bundledWebRuntime": false,
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
 }
