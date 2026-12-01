@@ -1980,6 +1980,10 @@
          */
         function safeVibrate(ms) {
             if (!state.vibration) return;
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BuildInfo && typeof window.Capacitor.Plugins.BuildInfo.vibrate === 'function') {
+                window.Capacitor.Plugins.BuildInfo.vibrate({ duration: ms }).catch(() => {});
+                return;
+            }
             if (!navigator.vibrate) return;
             if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
             try { navigator.vibrate(ms); } catch (e) {}

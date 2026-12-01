@@ -1,6 +1,12 @@
 package com.yourcompany.currencycalculator;
 
+import android.content.Context;
 import android.content.pm.ApplicationInfo;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Window;
 import androidx.core.view.WindowCompat;
@@ -47,5 +53,44 @@ public class BuildInfoPlugin extends Plugin {
             }
             call.resolve();
         });
+    }
+
+    /**
+     * WebView의 navigator.vibrate() 제한을 우회하여 Android 네이티브 진동(Vibrator)을 직접 실행한다.
+     * @param call duration(int): 진동 시간(ms, 기본값 20)
+     */
+    @PluginMethod
+    public void vibrate(PluginCall call) {
+        int duration = call.getInt("duration", 20);
+        if (duration <= 0) duration = 20;
+        Context ctx = getContext();
+        if (ctx == null) {
+            call.resolve();
+            return;
+        }
+        try {
+            Vibrator vibrator = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                VibratorManager vm = (VibratorManager) ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                if (vm != null) vibrator = vm.getDefaultVibrator();
+            } else {
+                vibrator = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+            }
+
+            if (vibrator != null && vibrator.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    vibrator.vibrate(duration);
+                }
+            } else if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    View decorView = getActivity().getWindow().getDecorView();
+                    decorView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                });
+            }
+        } catch (Exception ignored) {
+        }
+        call.resolve();
     }
 }
