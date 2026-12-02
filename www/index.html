@@ -744,16 +744,6 @@
         .trend-stat-sub { font-size: 10px; color: var(--text-secondary); }
 
     </style>
-<script type="importmap">
-{
-  "imports": {
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0"
-  }
-}
-</script>
 </head>
 <body>
 
@@ -1142,7 +1132,6 @@
     <div id="toast">Message</div>
 
     <script>
-        const API_KEY = 'YOUR_API_KEY'; 
         const API_URL = `https://kjw695.github.io/currency-calculator/www/assets/rates.json`;
         const HISTORY_API_URL = `https://kjw695.github.io/currency-calculator/www/assets/rates_history.json`;
         const PRIVACY_POLICY_URL = "https://denim-recorder-da9.notion.site/2b6dd868fd388073981af42bf80369c0?source=copy_link";
@@ -1560,7 +1549,9 @@
                 'KHR': 0.34, 'ARS': 1.4, 'CLP': 1.5, 'COP': 0.32, 'PEN': 370,
                 'CZK': 60, 'HUF': 3.7, 'PLN': 345, 'SEK': 130, 'NOK': 125,
                 'DKK': 200, 'ISK': 10, 'NZD': 830, 'SAR': 373, 'QAR': 384,
-                'EGP': 28.5, 'ZAR': 77
+                'EGP': 28.5, 'ZAR': 77, 'BRL': 240, 'MXN': 70, 'MVR': 91,
+                'FJD': 620, 'KWD': 4550, 'BHD': 3710, 'OMR': 3640, 'JOD': 1970,
+                'ILS': 385, 'RON': 300, 'BGN': 760, 'MAD': 140
             };
             Object.keys(allCurrencies).forEach(c => { if(c!=='KRW') r[c] = 1/(map[c]||1000); });
             state.rates = r;
@@ -2293,10 +2284,12 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
         function saveHistory() {
             if(isSaving) return; // 저장 중이면 무시
 
-            const amt = state.amounts[state.activeCode];
-            const num = parseFloat(amt ? amt.replace(/,/g, '') : 0);
+            const rawAmt = state.amounts[state.activeCode];
+            const amtStr = rawAmt ? rawAmt.toString().replace(/,/g, '') : '0';
+            const evaluated = /[\+\-\*\/\%]/.test(amtStr) ? safeEvaluate(amtStr) : parseFloat(amtStr);
+            const num = parseFloat(formatEvaluatedAmount(evaluated, state.activeCode));
 
-            if (!amt || isNaN(num) || num <= 0) {
+            if (!rawAmt || isNaN(num) || !isFinite(num) || num <= 0) {
                 showToast(i18n[state.lang].enterAmount);
                 return;
             }
@@ -2833,7 +2826,6 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 txtExchangeAddTitle: t.exchangeAddTitle,
                 txtExchangeFromHeader: t.exchangeFromHeader,
                 txtExchangeToHeader: t.exchangeToHeader,
-                txtExchangeCurrencyLabel: t.exchangeCurrencyLabel,
                 txtExchangeAmountLabel: t.exchangeAmountLabel,
                 txtExchangeMemoLabel: t.exchangeMemoLabel,
                 btnCancelExchangeAdd: t.cancel,
@@ -2997,7 +2989,7 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 const t = i18n[state.lang];
                 state.history.slice().reverse().forEach((h, index) => {
                     const originalIndex = state.history.length - 1 - index;
-                    const info = allCurrencies[h.code];
+                    const info = allCurrencies[h.code] || { symbol: '', nameKo: h.code, nameEn: h.code };
                     const div = document.createElement('div');
                     div.className = 'history-item';
                     const deductHtml = h.walletDeducted
@@ -3434,7 +3426,7 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             
             let text = `[${t.shareTitle}]\n\n`;
             state.history.slice().reverse().forEach(h => {
-                const info = allCurrencies[h.code];
+                const info = allCurrencies[h.code] || { symbol: '', nameKo: h.code, nameEn: h.code };
                 const countryName = state.lang === 'ko' ? info.nameKo : info.nameEn;
                 const memoText = h.memo ? ` (${h.memo})` : '';
                 text += `${h.date} : ${info.symbol} ${parseFloat(h.amount).toLocaleString()} ${countryName}${memoText}\n`;
@@ -3450,7 +3442,7 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
         function shareHistory(originalIndex) {
             const t = i18n[state.lang];
             const h = state.history[originalIndex];
-            const info = allCurrencies[h.code];
+            const info = allCurrencies[h.code] || { symbol: '', nameKo: h.code, nameEn: h.code };
             const countryName = state.lang === 'ko' ? info.nameKo : info.nameEn;
             const memoText = h.memo ? `\n${t.memoLabel}: ${h.memo}` : '';
             const text = `[${t.shareTitle}] ${h.date}\n${info.symbol} ${parseFloat(h.amount).toLocaleString()} ${countryName}${memoText}`;
@@ -3602,7 +3594,7 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             const item = state.history[index];
             const input = document.getElementById('customEditInput');
             
-            input.value = parseFloat(item.amount).toLocaleString(); 
+            input.value = parseFloat(item.amount).toLocaleString(undefined, { maximumFractionDigits: 6 }); 
             
             const modal = document.getElementById('customEditPopup');
             modal.classList.add('active');
@@ -3620,12 +3612,7 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
         });
 
         document.getElementById('customEditInput').addEventListener('input', function(e) {
-            let raw = e.target.value.replace(/[^0-9]/g, '');
-            if (!raw) {
-                e.target.value = '';
-                return;
-            }
-            e.target.value = parseInt(raw).toLocaleString();
+            formatNumericInputWithCommas(e.target);
         });
 
         function saveEditedHistory() {
@@ -4162,6 +4149,10 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             const cap = window.Capacitor;
             if (!cap || !cap.Plugins || !cap.Plugins.AdMob) return;
             if (typeof cap.isNativePlatform === 'function' && !cap.isNativePlatform()) return;
+
+            // 네이티브 앱에서는 배너 로드 전 '테스트 광고' 문구가 스치지 않도록 내용만 숨기고 높이(56px)만 유지
+            const preAdBox = document.querySelector('#adBanner .test-ad-box');
+            if (preAdBox) preAdBox.style.visibility = 'hidden';
 
             const { AdMob, BuildInfo } = cap.Plugins;
             try {
