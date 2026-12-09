@@ -1,7 +1,7 @@
 # 워니계산기 (Woney Calculator) 개발 · 배포 가이드북
 
 > 마지막 정리일: 2026-12-10  
-> 현재 앱 버전: `v1.2.0` (`versionCode 6`) · 패키지명: `com.yourcompany.currencycalculator` · `minSdk 24` / `targetSdk 36`
+> 현재 앱 버전: `v1.2.1` (`versionCode 7`) · 패키지명: `com.yourcompany.currencycalculator` · `minSdk 24` / `targetSdk 36`
 
 ---
 

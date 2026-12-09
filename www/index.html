@@ -988,7 +988,7 @@
                         <i class="fas fa-circle-info" style="margin-right:10px; color:var(--text-secondary);"></i>
                         <span id="txtVersion">앱 버전</span>
                     </div>
-                    <span style="font-size:14px; color:var(--text-secondary);">v1.2.0</span>
+                    <span style="font-size:14px; color:var(--text-secondary);">v1.2.1</span>
                 </div>
                 <div class="modal-spacer"></div>
             </div>
@@ -2462,10 +2462,9 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                             }
                             exchangeFormState.toCode = code;
                         }
-                        exchangePickerTarget = null;
-                        document.getElementById('fullEditModal').classList.remove('picker-top');
-                        closeWithBack('fullEditModal');
+                        // onpopstate가 fullEditModal(picker-top)만 정확히 닫도록 클래스 제거 전에 뒤로가기 호출
                         updateExchangePairUI(true);
+                        closeWithBack('fullEditModal');
                         return;
                     }
                     if(e.target.closest('.favorite-toggle-btn')) return;
@@ -2474,6 +2473,10 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                     if(idx > -1) {
                         if(state.codes.length <= 1) return showToast(i18n[state.lang].atLeastOne);
                         state.codes.splice(idx, 1);
+                        // 현재 활성 통화가 목록에서 제거되면 남아 있는 외화(없으면 첫 통화)로 즉시 전환
+                        if (!state.codes.includes(state.activeCode)) {
+                            state.activeCode = state.codes.find(c => c !== 'KRW') || state.codes[0];
+                        }
                     } else {
                         state.codes.push(code);
                     }
@@ -3780,10 +3783,16 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                     trendState.quoteCode = preferredCode === 'KRW' ? 'USD' : 'KRW';
                 }
             } else {
-                // 상단 [추세] 버튼으로 연 경우 활성 통화 기준으로 가장 자연스러운 쌍 선택
-                if (state.activeCode !== 'KRW') {
-                    trendState.baseCode = state.activeCode;
-                    trendState.quoteCode = state.codes.includes('KRW') ? 'KRW' : (state.codes.find(c => c !== state.activeCode) || 'KRW');
+                // 상단 [추세] 버튼으로 연 경우 현재 목록에 존재하는 활성 통화 기준으로 가장 자연스러운 쌍 선택
+                const validActive = state.codes.includes(state.activeCode)
+                    ? state.activeCode
+                    : (state.codes.find(c => c !== 'KRW') || state.codes[0]);
+                if (validActive && validActive !== state.activeCode) {
+                    state.activeCode = validActive;
+                }
+                if (validActive && validActive !== 'KRW') {
+                    trendState.baseCode = validActive;
+                    trendState.quoteCode = state.codes.includes('KRW') ? 'KRW' : (state.codes.find(c => c !== validActive) || 'KRW');
                 } else {
                     const firstForeign = state.codes.find(c => c !== 'KRW') || 'USD';
                     trendState.baseCode = firstForeign;
@@ -3875,9 +3884,14 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
             const quoteInfo = allCurrencies[trendState.quoteCode];
             if (!baseInfo || !quoteInfo) return;
 
-            // 통화 칩 렌더링 (내 목록 + 현재 선택 통화 보장)
+            // 통화 칩 렌더링 (내 메인 목록 + 즐겨찾기 통화 + 현재 선택 통화 보장)
             const chipsEl = document.getElementById('trendCurrencyChips');
             const chipCodes = [...state.codes];
+            (state.favorites || []).forEach(favCode => {
+                if (!chipCodes.includes(favCode) && allCurrencies[favCode]) {
+                    chipCodes.push(favCode);
+                }
+            });
             if (!chipCodes.includes(trendState.baseCode)) chipCodes.push(trendState.baseCode);
             chipsEl.innerHTML = '';
             chipCodes.forEach(code => {
@@ -3887,7 +3901,9 @@ let isDelLongPressed = false; // 꾹 누르기 상태 체크
                 btn.className = `trend-chip ${code === trendState.baseCode ? 'active' : ''}`;
                 btn.onclick = () => selectTrendCurrency(code);
                 const name = state.lang === 'ko' ? info.nameKo : info.nameEn;
-                btn.innerHTML = `<span class="fi fi-${info.flag}" style="border-radius:2px;"></span><span>${code} ${name}</span>`;
+                const isFav = (state.favorites || []).includes(code);
+                const favBadge = isFav ? '<i class="fas fa-star" style="font-size:10px; color:#f59e0b;"></i>' : '';
+                btn.innerHTML = `<span class="fi fi-${info.flag}" style="border-radius:2px;"></span><span>${code} ${name}</span>${favBadge}`;
                 chipsEl.appendChild(btn);
             });
 
