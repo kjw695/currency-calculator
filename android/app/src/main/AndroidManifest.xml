@@ -44,4 +44,6 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Android 13(API 33) 이상에서 AdMob 광고 ID 접근을 위한 명시적 권한 선언 -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 </manifest>

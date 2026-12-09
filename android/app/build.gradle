@@ -7,7 +7,7 @@ android {
         applicationId "com.yourcompany.currencycalculator"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 4
+        versionCode 6
         versionName "1.2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -16,12 +16,23 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            storeFile file(findProperty("WONEY_STORE_FILE"))
+            storePassword findProperty("WONEY_STORE_PASSWORD")
+            keyAlias findProperty("WONEY_KEY_ALIAS")
+            keyPassword findProperty("WONEY_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         debug {
+            applicationIdSuffix ".debug"
             // 로컬 개발/테스트 빌드: Google 공식 테스트 전용 AdMob 앱 ID 적용
             manifestPlaceholders = [admobAppId: "ca-app-pub-3940256099942544~3347511713"]
         }
         release {
+            signingConfig signingConfigs.release
             // 스토어 출시 빌드: 실제 발급받은 AdMob 앱 ID 적용
             manifestPlaceholders = [admobAppId: "ca-app-pub-9892155087017006~7177604907"]
             minifyEnabled false
